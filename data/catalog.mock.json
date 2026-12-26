@@ -1,0 +1,276 @@
+{
+  "schemaVersion": "1.0.0",
+  "tenantId": "jg-flores-demo",
+  "isMockData": true,
+  "currency": "COP",
+  "locale": "es-CO",
+  "notice": "Datos de prueba ficticios — Fase 2. No corresponden a precios, existencias, teléfonos ni sucursales reales.",
+  "brand": {
+    "brandName": "J&G Flores",
+    "monogram": "J&G",
+    "tagline": "Arreglos florales de autor para celebrar cada momento (texto de prueba)",
+    "theme": "obsidian-gold",
+    "whatsappNumber": "573000000000",
+    "whatsappGeneralMessage": "Hola J&G Flores, me gustaría recibir asesoría sobre sus arreglos florales."
+  },
+  "categories": [
+    {
+      "id": "cat-ramos",
+      "slug": "ramos-de-autor",
+      "name": "Ramos de autor",
+      "description": "Composiciones envueltas a mano con follajes selectos y acabado negro mate.",
+      "displayOrder": 1,
+      "active": true
+    },
+    {
+      "id": "cat-cajas",
+      "slug": "cajas-de-lujo",
+      "name": "Cajas de lujo",
+      "description": "Arreglos en caja rígida con detalle dorado pensados para regalar y perdurar.",
+      "displayOrder": 2,
+      "active": true
+    },
+    {
+      "id": "cat-ocasiones",
+      "slug": "ocasiones-especiales",
+      "name": "Ocasiones especiales",
+      "description": "Diseños memorables para aniversarios, cumpleaños y agradecimientos.",
+      "displayOrder": 3,
+      "active": true
+    },
+    {
+      "id": "cat-corporativo",
+      "slug": "arreglos-corporativos",
+      "name": "Arreglos corporativos",
+      "description": "Piezas sobrias para recepciones, oficinas, eventos y regalos empresariales.",
+      "displayOrder": 4,
+      "active": true
+    }
+  ],
+  "branches": [
+    {
+      "id": "suc-norte",
+      "tenantId": "jg-flores-demo",
+      "code": "SUC-01",
+      "name": "Sede Norte (Ejemplo de prueba)",
+      "city": "Ciudad por definir",
+      "address": "[Dirección de prueba #1 — por definir]",
+      "reference": "Punto de referencia pendiente de confirmar",
+      "hours": "Lunes a sábado · 8:00 a. m. – 7:00 p. m. (prueba)",
+      "whatsappNumber": "573000000001",
+      "deliveryCoverage": "Zona norte y sectores aledaños (dato ficticio)",
+      "mapsUrl": "#sucursales",
+      "active": true
+    },
+    {
+      "id": "suc-centro",
+      "tenantId": "jg-flores-demo",
+      "code": "SUC-02",
+      "name": "Sede Centro (Ejemplo de prueba)",
+      "city": "Ciudad por definir",
+      "address": "[Dirección de prueba #2 — por definir]",
+      "reference": "Punto de referencia pendiente de confirmar",
+      "hours": "Lunes a domingo · 9:00 a. m. – 6:00 p. m. (prueba)",
+      "whatsappNumber": "573000000002",
+      "deliveryCoverage": "Zona centro, occidente y cobertura programada (dato ficticio)",
+      "mapsUrl": "#sucursales",
+      "active": true
+    }
+  ],
+  "products": [
+    {
+      "id": "prod-001",
+      "sku": "JGF-MOCK-001",
+      "tenantId": "jg-flores-demo",
+      "name": "Bouquet Obsidiana",
+      "slug": "bouquet-obsidiana",
+      "categoryId": "cat-ramos",
+      "price": 165000,
+      "currency": "COP",
+      "shortDescription": "Ramo de 18 rosas seleccionadas con envoltura negra mate y cinta dorada.",
+      "description": "Ejemplo ficticio para validar el catálogo. Composición floral estilizada con rosas frescas de tallo largo, follajes verdes oscuros y presentación sobria con tarjeta dedicatoria.",
+      "includes": [
+        "18 rosas frescas seleccionadas (muestra)",
+        "Papel negro mate de doble capa",
+        "Cinta satinada tono champán",
+        "Tarjeta personalizada sin costo"
+      ],
+      "dimensions": "Aprox. 55 cm de alto × 35 cm de ancho (referencia)",
+      "featured": true,
+      "available": true,
+      "branchIds": ["suc-norte", "suc-centro"],
+      "illustrationType": "bouquet",
+      "image": {
+        "url": null,
+        "alt": "Ilustración de muestra de Bouquet Obsidiana",
+        "aspectRatio": "4:3"
+      },
+      "updatedAt": "2026-12-23"
+    },
+    {
+      "id": "prod-002",
+      "sku": "JGF-MOCK-002",
+      "tenantId": "jg-flores-demo",
+      "name": "Caja Imperial Dorada",
+      "slug": "caja-imperial-dorada",
+      "categoryId": "cat-cajas",
+      "price": 245000,
+      "currency": "COP",
+      "shortDescription": "Caja rígida circular en negro aterciopelado con 24 rosas y acentos dorados.",
+      "description": "Ejemplo ficticio de la categoría Cajas de lujo. Diseño pensado para regalo protagonista en celebraciones, manteniendo estética limpia de boutique.",
+      "includes": [
+        "Caja circular rígida de colección (muestra)",
+        "24 rosas frescas en base hidratada",
+        "Detalle decorativo en foil dorado",
+        "Tarjeta dedicatoria sellada"
+      ],
+      "dimensions": "Aprox. 28 cm de diámetro × 32 cm de alto (referencia)",
+      "featured": true,
+      "available": true,
+      "branchIds": ["suc-norte", "suc-centro"],
+      "illustrationType": "hatbox",
+      "image": {
+        "url": null,
+        "alt": "Ilustración de muestra de Caja Imperial Dorada",
+        "aspectRatio": "4:3"
+      },
+      "updatedAt": "2026-12-23"
+    },
+    {
+      "id": "prod-003",
+      "sku": "JGF-MOCK-003",
+      "tenantId": "jg-flores-demo",
+      "name": "Dúo de Rosas de Autor",
+      "slug": "duo-rosas-de-autor",
+      "categoryId": "cat-ramos",
+      "price": 145000,
+      "currency": "COP",
+      "shortDescription": "Ramo compacto de rosas bicolor con eucalipto aromático y lazo fino.",
+      "description": "Ejemplo ficticio de entrada para validar precios accesibles y tarjetas de catálogo con lectura rápida en teléfonos móviles.",
+      "includes": [
+        "12 rosas de exportación (muestra)",
+        "Ramas de eucalipto fresco",
+        "Envoltura minimalista oscura",
+        "Sobre para mensaje breve"
+      ],
+      "dimensions": "Aprox. 48 cm de alto × 28 cm de ancho (referencia)",
+      "featured": false,
+      "available": true,
+      "branchIds": ["suc-centro"],
+      "illustrationType": "roses",
+      "image": {
+        "url": null,
+        "alt": "Ilustración de muestra de Dúo de Rosas de Autor",
+        "aspectRatio": "4:3"
+      },
+      "updatedAt": "2026-12-23"
+    },
+    {
+      "id": "prod-004",
+      "sku": "JGF-MOCK-004",
+      "tenantId": "jg-flores-demo",
+      "name": "Edición Aniversario Áureo",
+      "slug": "edicion-aniversario-aureo",
+      "categoryId": "cat-ocasiones",
+      "price": 320000,
+      "currency": "COP",
+      "shortDescription": "Arreglo en florero de cerámica negra con rosas, lisianthus y follajes finos.",
+      "description": "Ejemplo ficticio para ocasiones especiales que permite validar descripciones largas, lista de componentes y botón contextual de WhatsApp.",
+      "includes": [
+        "Base de cerámica negra mate (muestra)",
+        "Mix floral premium de temporada",
+        "Lazo de organza dorada",
+        "Guía impresa de cuidado floral"
+      ],
+      "dimensions": "Aprox. 45 cm de alto × 40 cm de diámetro (referencia)",
+      "featured": true,
+      "available": true,
+      "branchIds": ["suc-norte"],
+      "illustrationType": "centerpiece",
+      "image": {
+        "url": null,
+        "alt": "Ilustración de muestra de Edición Aniversario Áureo",
+        "aspectRatio": "4:3"
+      },
+      "updatedAt": "2026-12-23"
+    },
+    {
+      "id": "prod-005",
+      "sku": "JGF-MOCK-005",
+      "tenantId": "jg-flores-demo",
+      "name": "Orquídea Nocturna",
+      "slug": "orquidea-nocturna",
+      "categoryId": "cat-ocasiones",
+      "price": 210000,
+      "currency": "COP",
+      "shortDescription": "Orquídea Phalaenopsis doble vara presentada en matera oscura minimalista.",
+      "description": "Ejemplo ficticio pensado para clientes que buscan un obsequio duradero y sofisticado para hogar o estudio.",
+      "includes": [
+        "Orquídea doble vara natural (muestra)",
+        "Matera decorativa tono carbón",
+        "Musgo ornamental e instructivo de riego",
+        "Tarjeta dedicatoria personalizada"
+      ],
+      "dimensions": "Aprox. 60 cm de alto × 24 cm de ancho (referencia)",
+      "featured": false,
+      "available": true,
+      "branchIds": ["suc-norte", "suc-centro"],
+      "illustrationType": "orchid",
+      "image": {
+        "url": null,
+        "alt": "Ilustración de muestra de Orquídea Nocturna",
+        "aspectRatio": "4:3"
+      },
+      "updatedAt": "2026-12-23"
+    },
+    {
+      "id": "prod-006",
+      "sku": "JGF-MOCK-006",
+      "tenantId": "jg-flores-demo",
+      "name": "Centro Corporativo Atelier",
+      "slug": "centro-corporativo-atelier",
+      "categoryId": "cat-corporativo",
+      "price": 420000,
+      "currency": "COP",
+      "shortDescription": "Composición arquitectónica horizontal ideal para recepciones y salas de juntas.",
+      "description": "Ejemplo ficticio para pedidos empresariales. Permite validar consultas por volumen y atención diferenciada por sucursal.",
+      "includes": [
+        "Base rectangular sobria de gran formato (muestra)",
+        "Flores de larga duración de temporada",
+        "Acompañamiento para selección de paleta",
+        "Entrega coordinada con agenda empresarial"
+      ],
+      "dimensions": "Aprox. 38 cm de alto × 65 cm de ancho (referencia)",
+      "featured": false,
+      "available": true,
+      "branchIds": ["suc-norte", "suc-centro"],
+      "illustrationType": "corporate",
+      "image": {
+        "url": null,
+        "alt": "Ilustración de muestra de Centro Corporativo Atelier",
+        "aspectRatio": "4:3"
+      },
+      "updatedAt": "2026-12-23"
+    }
+  ],
+  "valueProps": [
+    {
+      "id": "vp-curaduria",
+      "icon": "petal",
+      "title": "Curaduría floral",
+      "description": "Selección cuidadosa de flores frescas y empaques sobrios pensados para destacar cada detalle (texto de prueba)."
+    },
+    {
+      "id": "vp-atencion",
+      "icon": "message",
+      "title": "Asesoría directa",
+      "description": "Atención ágil por WhatsApp para personalizar colores, mensajes y disponibilidad según la ocasión (texto de prueba)."
+    },
+    {
+      "id": "vp-entrega",
+      "icon": "route",
+      "title": "Cobertura por sedes",
+      "description": "Coordinación de entregas y recogidas desde las dos sucursales habilitadas en el catálogo (texto de prueba)."
+    }
+  ]
+}

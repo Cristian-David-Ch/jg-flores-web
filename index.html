@@ -1,0 +1,330 @@
+<!doctype html>
+<html lang="es" data-theme="obsidian-gold">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>J&amp;G Flores — Arreglos Florales de Autor</title>
+  <meta name="description" content="Catálogo digital de J&amp;G Flores: ramos de autor, cajas de lujo, ocasiones especiales y arreglos corporativos con atención directa por WhatsApp." />
+  <!-- Piloto con datos de prueba (isMockData: true): retirar noindex al publicar datos reales (web-v1.0.0) -->
+  <meta name="robots" content="noindex, nofollow" />
+  <meta property="og:title" content="J&amp;G Flores — Arreglos Florales de Autor" />
+  <meta property="og:description" content="Explora nuestro catálogo y realiza tu consulta directamente por WhatsApp." />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="es_CO" />
+  <meta property="og:url" content="https://cristian-david-ch.github.io/jg-flores-web/" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="theme-color" content="#0B0A09" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='32' fill='%230B0A09' stroke='%23DFBE6F' stroke-width='3'/%3E%3Ctext x='32' y='40' text-anchor='middle' fill='%23DFBE6F' font-family='Georgia,serif' font-size='22' font-weight='600'%3EJ%26amp%3BG%3C/text%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./css/tokens.css" />
+  <link rel="stylesheet" href="./css/base.css" />
+  <link rel="stylesheet" href="./css/layout.css" />
+  <link rel="stylesheet" href="./css/components.css" />
+</head>
+<body>
+  <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
+  <a class="skip-link" href="#contenido-principal">Saltar al contenido principal</a>
+
+  <div class="mock-banner" id="mock-banner" hidden></div>
+
+  <header class="site-header" data-scrolled="false">
+    <div class="container">
+      <div class="header-inner">
+        <a class="brand-link" href="#inicio">
+          <span class="brand-badge" id="brand-monogram" aria-hidden="true">J&amp;G</span>
+          <span class="brand-name" id="brand-name">J&amp;G Flores</span>
+        </a>
+
+        <nav class="desktop-nav" aria-label="Navegación principal">
+          <a href="#colecciones" data-nav-link="colecciones">Colecciones</a>
+          <a href="#catalogo" data-nav-link="catalogo">Catálogo</a>
+          <a href="#nosotros" data-nav-link="nosotros">Nosotros</a>
+          <a href="#sucursales" data-nav-link="sucursales">Sucursales</a>
+          <a href="#contacto" data-nav-link="contacto">Contacto</a>
+          <button type="button" class="btn btn--whatsapp btn--compact" id="header-wa-btn">
+            WhatsApp
+          </button>
+        </nav>
+
+        <button
+          type="button"
+          class="menu-toggle"
+          id="menu-toggle"
+          aria-expanded="false"
+          aria-controls="mobile-nav"
+        >
+          Menú
+        </button>
+      </div>
+
+      <nav class="mobile-nav" id="mobile-nav" data-open="false" aria-label="Menú móvil">
+        <a href="#colecciones" data-nav-link="colecciones">Colecciones</a>
+        <a href="#catalogo" data-nav-link="catalogo">Catálogo</a>
+        <a href="#nosotros" data-nav-link="nosotros">Nosotros</a>
+        <a href="#sucursales" data-nav-link="sucursales">Sucursales</a>
+        <a href="#contacto" data-nav-link="contacto">Contacto</a>
+        <button type="button" class="btn btn--whatsapp btn--compact" id="mobile-wa-btn">
+          Consultar por WhatsApp
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main id="contenido-principal">
+    <div class="container" id="catalog-error" hidden></div>
+
+    <!-- 1. Portada editorial + Hero Slider interactivo -->
+    <section class="hero" id="inicio">
+      <div class="container hero-grid">
+        <div>
+          <h1 class="hero-title" id="hero-title">J&amp;G Flores</h1>
+          <p class="hero-lead" id="hero-tagline">
+            Cargando información de la floristería...
+          </p>
+          <div class="hero-actions">
+            <a class="btn btn--primary" href="#catalogo">Explorar catálogo</a>
+            <button type="button" class="btn btn--whatsapp" id="hero-wa-btn">
+              Pedir por WhatsApp
+            </button>
+          </div>
+        </div>
+
+        <div class="hero-slider" id="hero-slider" role="region" aria-roledescription="carrusel" aria-label="Arreglos destacados" data-paused="false">
+          <div class="hero-slides" id="hero-slides"></div>
+          <div class="slider-controls">
+            <div class="slider-dots" id="slider-dots" role="tablist" aria-label="Seleccionar arreglo destacado"></div>
+            <div class="slider-btn-group">
+              <button type="button" class="slider-icon-btn" id="slider-prev" aria-label="Diapositiva anterior">‹</button>
+              <button type="button" class="slider-icon-btn" id="slider-pause" aria-pressed="false">Pausar</button>
+              <button type="button" class="slider-icon-btn" id="slider-next" aria-label="Siguiente diapositiva">›</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Cinta continua animada (se pausa al pasar cursor o enfocar) -->
+    <div class="trust-marquee" aria-label="Beneficios principales">
+      <div class="marquee-track">
+        <div class="marquee-group">
+          <span class="marquee-item"><span class="marquee-dot" aria-hidden="true"></span>Arreglos florales de autor</span>
+          <span class="marquee-item"><span class="marquee-dot" aria-hidden="true"></span>Atención directa por WhatsApp</span>
+          <span class="marquee-item"><span class="marquee-dot" aria-hidden="true"></span>Cobertura desde 2 sucursales</span>
+          <span class="marquee-item"><span class="marquee-dot" aria-hidden="true"></span>Diseños personalizados para cada ocasión</span>
+        </div>
+        <div class="marquee-group" aria-hidden="true">
+          <span class="marquee-item"><span class="marquee-dot"></span>Arreglos florales de autor</span>
+          <span class="marquee-item"><span class="marquee-dot"></span>Atención directa por WhatsApp</span>
+          <span class="marquee-item"><span class="marquee-dot"></span>Cobertura desde 2 sucursales</span>
+          <span class="marquee-item"><span class="marquee-dot"></span>Diseños personalizados para cada ocasión</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. Colecciones deslizables -->
+    <section class="section reveal-on-scroll" id="colecciones">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title">Colecciones</h2>
+            <p class="section-desc">
+              Explora nuestras líneas principales y toca una colección para filtrar el catálogo.
+            </p>
+            <p class="swipe-hint">Desliza horizontalmente para ver todas las colecciones.</p>
+          </div>
+        </div>
+        <div class="collections-wrapper">
+          <div class="collections-track" id="collections-track" role="group" aria-label="Colecciones florales"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Catálogo con buscador rápido, ordenamiento y filtros deslizables -->
+    <section class="section reveal-on-scroll" id="catalogo">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title">Catálogo</h2>
+            <p class="section-desc">
+              Busca por nombre o estilo, filtra por categoría o rango de precio y pide directamente por WhatsApp.
+            </p>
+          </div>
+          <p class="catalog-counter tabular" id="catalog-counter" aria-live="polite">
+            Cargando catálogo...
+          </p>
+        </div>
+
+        <div class="catalog-toolbar">
+          <div class="toolbar-top">
+            <div class="search-field" role="search">
+              <span class="search-icon" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                  <circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="1.8" />
+                  <path d="M20 20L16.5 16.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+                </svg>
+              </span>
+              <label class="sr-only" for="catalog-search">Buscar arreglos florales</label>
+              <input
+                type="search"
+                id="catalog-search"
+                class="search-input"
+                placeholder="Buscar arreglo, ocasión o referencia..."
+                autocomplete="off"
+                enterkeyhint="search"
+              />
+              <button type="button" class="search-clear" id="catalog-search-clear" hidden>
+                Limpiar
+              </button>
+            </div>
+
+            <div class="sort-field">
+              <label class="sort-label" for="catalog-sort">Ordenar</label>
+              <select id="catalog-sort" class="sort-select">
+                <option value="featured">Destacados</option>
+                <option value="price-asc">Precio: menor a mayor</option>
+                <option value="price-desc">Precio: mayor a menor</option>
+                <option value="name-asc">Nombre: A–Z</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="filter-bar" id="filter-bar" role="group" aria-label="Filtrar por categoría"></div>
+          <div class="price-filter-bar" id="price-filter-bar" role="group" aria-label="Filtrar por rango de precio"></div>
+        </div>
+
+        <div class="catalog-grid" id="catalog-grid"></div>
+      </div>
+    </section>
+
+    <!-- 4. Propuesta de valor -->
+    <section class="section reveal-on-scroll" id="nosotros">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title">Nuestra propuesta</h2>
+            <p class="section-desc">
+              Diseño cuidado, atención cercana y coordinación ágil desde nuestras sedes.
+            </p>
+          </div>
+        </div>
+        <div class="values-grid" id="values-grid"></div>
+      </div>
+    </section>
+
+    <!-- 5. Sucursales y cobertura -->
+    <section class="section reveal-on-scroll" id="sucursales">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title">Sucursales y cobertura</h2>
+            <p class="section-desc">
+              Consulta horarios, cobertura y comunícate directamente con la sede de tu preferencia.
+            </p>
+          </div>
+        </div>
+        <div class="branches-grid" id="branches-grid"></div>
+      </div>
+    </section>
+
+    <!-- 6. Contacto personalizado -->
+    <section class="section section--last reveal-on-scroll" id="contacto">
+      <div class="container">
+        <div class="contact-card">
+          <div class="contact-copy">
+            <h2>¿Buscas un arreglo personalizado?</h2>
+            <p>
+              Escríbenos directamente por WhatsApp para cotizar diseños a medida, fechas especiales o pedidos corporativos.
+            </p>
+          </div>
+          <button type="button" class="btn btn--whatsapp" id="contact-wa-btn">
+            Hablar por WhatsApp
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span id="footer-brand">J&amp;G Flores</span>
+      <div class="footer-links">
+        <a href="#colecciones">Colecciones</a>
+        <a href="#catalogo">Catálogo</a>
+        <a href="#nosotros">Nosotros</a>
+        <a href="#sucursales">Sucursales</a>
+        <a href="#contacto">Contacto</a>
+      </div>
+      <span id="footer-note">Atención directa por WhatsApp.</span>
+    </div>
+  </footer>
+
+  <!-- Botón flotante discreto (en móvil aparece solo tras hacer scroll fuera de la portada) -->
+  <button
+    type="button"
+    class="wa-fab"
+    id="fab-wa-btn"
+    aria-label="Consultar por WhatsApp"
+    data-visible="false"
+    data-modal-hidden="false"
+  ></button>
+
+  <!-- Modal accesible de detalle de producto -->
+  <div class="modal-backdrop" id="product-modal" hidden>
+    <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="product-modal-title">
+      <div class="modal-header">
+        <div>
+          <span class="category-chip" id="modal-category">Categoría</span>
+          <h2 class="modal-title" id="product-modal-title">Producto</h2>
+        </div>
+        <button type="button" class="modal-close" id="product-modal-close">Cerrar</button>
+      </div>
+      <p class="modal-description" id="modal-description"></p>
+      <div class="modal-meta">
+        <div><strong>Precio:</strong> <span class="tabular" id="modal-price"></span></div>
+        <div><strong>Dimensiones:</strong> <span id="modal-dimensions"></span></div>
+        <div><strong>Referencia SKU:</strong> <span id="modal-sku"></span></div>
+        <div><strong>Disponible en:</strong> <span id="modal-branches"></span></div>
+      </div>
+      <div>
+        <h3 class="modal-subtitle">Incluye</h3>
+        <ul class="modal-list" id="modal-includes"></ul>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn--whatsapp" id="modal-wa-btn">
+          Consultar este arreglo por WhatsApp
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal de vista previa segura de WhatsApp (solo mientras isMockData sea true) -->
+  <div class="modal-backdrop modal-backdrop--top" id="wa-modal" hidden>
+    <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="wa-modal-title">
+      <div class="modal-header">
+        <div>
+          <span class="category-chip" id="wa-flow-badge">Consulta WhatsApp</span>
+          <h2 class="modal-title" id="wa-modal-title">Vista previa de consulta</h2>
+        </div>
+        <button type="button" class="modal-close" id="wa-modal-close">Cerrar</button>
+      </div>
+      <p class="modal-description">
+        Los datos actuales son de prueba (<strong>isMockData: true</strong>). Por seguridad no se abre un número ficticio; esta es la URL exacta que se abrirá al cargar el teléfono oficial:
+      </p>
+      <div class="modal-meta">
+        <div><strong>Destinatario de prueba:</strong> <span class="tabular" id="wa-number"></span></div>
+        <div><strong>Mensaje prellenado:</strong> <span id="wa-message"></span></div>
+      </div>
+      <div class="wa-url-box" id="wa-url"></div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn--primary" id="wa-copy-btn">Copiar enlace wa.me</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" data-visible="false"></div>
+
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html>

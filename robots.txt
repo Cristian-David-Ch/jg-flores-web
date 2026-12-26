@@ -1,0 +1,4 @@
+# Publicación piloto con datos de prueba (isMockData: true).
+# Bloquea la indexación en buscadores hasta cargar datos reales (web-v1.0.0).
+User-agent: *
+Disallow: /

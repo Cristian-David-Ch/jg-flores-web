@@ -1,0 +1,196 @@
+/**
+ * Sistema de Tokens de Diseño — Fase 1 (Identidad de Marca y Definición Visual)
+ * Marca inicial parametrizada: J&G Flores (definida en brand.config*.js).
+ *
+ * Este archivo se mantiene agnóstico al nombre comercial para poder reutilizarse
+ * entre la página web pública (Parte 1), el futuro CRM (Parte 2) y una eventual
+ * plataforma SaaS multiempresa.
+ *
+ * Direcciones visuales dentro del universo Negro & Dorado:
+ *  - obsidian-gold   (:root — Por defecto / Recomendada): Obsidiana & Oro Champán
+ *  - velvet-gold     ([data-theme="velvet-gold"]): Terciopelo Negro & Oro Antiguo
+ *  - editorial-light ([data-theme="editorial-light"]): Marfil, Ónix & Bronce Dorado
+ */
+
+:root,
+[data-theme="obsidian-gold"] {
+  color-scheme: dark;
+
+  /* --- Paleta Dirección A: Obsidiana & Oro Champán (Por defecto / Recomendada) --- */
+  --color-bg: #0B0A09;
+  --color-surface: #151311;
+  --color-surface-elevated: #1E1B17;
+  --color-text: #F6F1E7;
+  --color-text-muted: #C8C0B2;
+  --color-gold: #DFBE6F;
+  --color-gold-solid: #D4AE54;
+  --color-gold-hover: #E5C575;
+  --color-on-gold: #0B0A09;
+  --color-accent-botanical: #1C2620;
+  --color-border: rgba(223, 190, 111, 0.24);
+  --color-border-strong: rgba(223, 190, 111, 0.58);
+
+  /* CTA WhatsApp — verde esmeralda sobrio compatible con negro y dorado */
+  --color-whatsapp-bg: #146C43;
+  --color-whatsapp-hover: #105836;
+  --color-on-whatsapp: #FFFFFF;
+
+  /* Estados semánticos accesibles sobre oscuro */
+  --color-success: #6EE7A8;
+  --color-warning: #F5C451;
+  --color-error: #F88B8B;
+
+  /* Sombras y foco */
+  --shadow-card: 0 10px 30px rgba(0, 0, 0, 0.34);
+  --shadow-card-hover: 0 18px 42px rgba(0, 0, 0, 0.48), 0 0 0 1px rgba(223, 190, 111, 0.36);
+  --shadow-focus: 0 0 0 3px rgba(223, 190, 111, 0.65);
+
+  /* --- Tipografía grande y clara (Mobile First) --- */
+  --font-display: 'Playfair Display', Georgia, 'Times New Roman', serif;
+  --font-sans: 'Plus Jakarta Sans', 'Segoe UI', system-ui, -apple-system, sans-serif;
+
+  --font-size-xs: 0.875rem;    /* 14px — mínimo legible */
+  --font-size-sm: 1rem;        /* 16px */
+  --font-size-base: 1.125rem;  /* 18px — cuerpo base generoso */
+  --font-size-lg: 1.3125rem;   /* 21px */
+  --font-size-h3: clamp(1.375rem, 1.15rem + 0.9vw, 1.75rem);
+  --font-size-h2: clamp(1.875rem, 1.45rem + 1.8vw, 2.75rem);
+  --font-size-h1: clamp(2.375rem, 1.75rem + 2.8vw, 3.75rem);
+  --font-size-display: clamp(2.75rem, 2rem + 3.6vw, 4.75rem);
+
+  --line-height-tight: 1.15;
+  --line-height-heading: 1.25;
+  --line-height-body: 1.65;
+  --letter-spacing-display: -0.02em;
+  --letter-spacing-body: 0;
+  --measure-body: 68ch;
+
+  /* --- Espaciado fluido --- */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+
+  /* --- Radios diferenciados por jerarquía --- */
+  --radius-sm: 6px;
+  --radius-md: 12px;
+  --radius-card: 18px;
+  --radius-lg: 20px;
+  --radius-pill: 9999px;
+
+  /* --- Contenedor y rejilla --- */
+  --container-max: 75rem; /* 1200px */
+  --gutter-x: clamp(1rem, 3vw, 2.5rem);
+
+  /* --- Movimiento fluido y accesible --- */
+  --ease-fluid: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-smooth: cubic-bezier(0.4, 0, 0.2, 1);
+  --duration-fast: 180ms;
+  --duration-base: 320ms;
+  --duration-slow: 560ms;
+  --card-lift: -4px;
+}
+
+/* --- Dirección B: Terciopelo Negro & Oro Antiguo --- */
+[data-theme="velvet-gold"] {
+  color-scheme: dark;
+
+  --color-bg: #070709;
+  --color-surface: #121216;
+  --color-surface-elevated: #1B1B21;
+  --color-text: #F5F2EC;
+  --color-text-muted: #BFB9AE;
+  --color-gold: #E2B75B;
+  --color-gold-solid: #C99838;
+  --color-gold-hover: #DBA94A;
+  --color-on-gold: #070709;
+  --color-accent-botanical: #1C2B22;
+  --color-border: rgba(226, 183, 91, 0.24);
+  --color-border-strong: rgba(226, 183, 91, 0.60);
+
+  --color-whatsapp-bg: #146C43;
+  --color-whatsapp-hover: #105836;
+  --color-on-whatsapp: #FFFFFF;
+
+  --color-success: #6EE7A8;
+  --color-warning: #F5C451;
+  --color-error: #F88B8B;
+
+  --shadow-card: 0 12px 32px rgba(0, 0, 0, 0.44);
+  --shadow-card-hover: 0 20px 46px rgba(0, 0, 0, 0.58), 0 0 0 1px rgba(226, 183, 91, 0.42);
+  --shadow-focus: 0 0 0 3px rgba(226, 183, 91, 0.68);
+}
+
+/* --- Dirección C: Contraste Editorial — Marfil, Ónix & Bronce Dorado --- */
+/* Recomendada también como opción de lectura prolongada para el futuro CRM */
+[data-theme="editorial-light"] {
+  color-scheme: light;
+
+  --color-bg: #FAF6EE;
+  --color-surface: #FFFFFF;
+  --color-surface-elevated: #F2EADB;
+  --color-text: #141210;
+  --color-text-muted: #575046;
+  --color-gold: #7D5B11;
+  --color-gold-solid: #D4AE54;
+  --color-gold-hover: #C29B42;
+  --color-on-gold: #141210;
+  --color-accent-botanical: #E6ECE8;
+  --color-border: rgba(125, 91, 17, 0.24);
+  --color-border-strong: rgba(125, 91, 17, 0.56);
+
+  --color-whatsapp-bg: #146C43;
+  --color-whatsapp-hover: #105836;
+  --color-on-whatsapp: #FFFFFF;
+
+  --color-success: #146C43;
+  --color-warning: #8A5A00;
+  --color-error: #B42318;
+
+  --shadow-card: 0 8px 26px rgba(20, 18, 16, 0.08);
+  --shadow-card-hover: 0 16px 38px rgba(20, 18, 16, 0.14), 0 0 0 1px rgba(125, 91, 17, 0.34);
+  --shadow-focus: 0 0 0 3px rgba(125, 91, 17, 0.55);
+}
+
+/* Respeto estricto a preferencia de movimiento reducido */
+@media (prefers-reduced-motion: reduce) {
+  :root,
+  [data-theme] {
+    --duration-fast: 0.01ms;
+    --duration-base: 0.01ms;
+    --duration-slow: 0.01ms;
+    --card-lift: 0px;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Clase utilitaria para simular/forzar movimiento reducido desde controles de accesibilidad */
+[data-reduce-motion="true"] {
+  --duration-fast: 0.01ms;
+  --duration-base: 0.01ms;
+  --duration-slow: 0.01ms;
+  --card-lift: 0px;
+}
+
+[data-reduce-motion="true"] *,
+[data-reduce-motion="true"] *::before,
+[data-reduce-motion="true"] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
