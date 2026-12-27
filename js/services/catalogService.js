@@ -157,6 +157,7 @@ export function getCategorySummaries(catalog) {
       count: items.length,
       minPrice,
       illustrationType: items[0]?.illustrationType ?? 'bouquet',
+      image: items[0]?.image ?? null,
     };
   });
 }

@@ -7,6 +7,7 @@ import {
   buildProductWhatsAppPayload,
   formatPriceCOP,
 } from '../services/catalogService.js';
+import { createProductMedia } from './illustrations.js';
 
 const FOCUSABLE_SELECTOR = [
   'a[href]',
@@ -69,6 +70,11 @@ export function initModals({ onModalToggle, onNotify }) {
 
     const categoryMap = new Map(catalog.categories.map((cat) => [cat.id, cat.name]));
     const branchMap = new Map(catalog.branches.map((branch) => [branch.id, branch.name]));
+
+    const mediaBox = document.getElementById('modal-media');
+    if (mediaBox) {
+      mediaBox.replaceChildren(createProductMedia(product, { eager: true }));
+    }
 
     document.getElementById('modal-category').textContent = categoryMap.get(product.categoryId) || 'Catálogo';
     document.getElementById('product-modal-title').textContent = product.name;

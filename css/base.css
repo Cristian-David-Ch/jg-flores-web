@@ -44,7 +44,7 @@ textarea {
   font-family: inherit;
 }
 
-:is(a, button, input, [tabindex]):focus-visible {
+:is(a, button, input, select, textarea, [tabindex]):focus-visible {
   outline: none;
   box-shadow: var(--shadow-focus);
 }

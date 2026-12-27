@@ -19,6 +19,8 @@ import {
   initScrollReveal,
   renderCollectionsStrip,
 } from './ui/motionView.js';
+import { initBouquetBuilder } from './ui/bouquetBuilderView.js';
+import { initCareGuide } from './ui/careGuideView.js';
 
 const DEFAULT_CATALOG_URL = './data/catalog.mock.json';
 
@@ -129,6 +131,14 @@ async function init() {
       },
       onExploreCategory: (categoryId) => catalogView.selectCategory(categoryId, { scrollToCatalog: true }),
     });
+
+    initBouquetBuilder({
+      catalog,
+      onRequestWhatsApp: requestWhatsApp,
+      onNotify: showToast,
+    });
+
+    initCareGuide({ catalog });
 
     renderValueProps(catalog.valueProps || []);
 

@@ -101,11 +101,12 @@
       "branchIds": ["suc-norte", "suc-centro"],
       "illustrationType": "bouquet",
       "image": {
-        "url": null,
-        "alt": "Ilustración de muestra de Bouquet Obsidiana",
+        "url": "https://images.pexels.com/photos/30767993/pexels-photo-30767993.jpeg?auto=compress&cs=tinysrgb&w=960&h=720&fit=crop",
+        "alt": "Ramo de rosas rojas con bordes oscuros — Bouquet Obsidiana (foto de referencia)",
+        "credit": "Foto de referencia — Pexels",
         "aspectRatio": "4:3"
       },
-      "updatedAt": "2026-12-23"
+      "updatedAt": "2026-12-26"
     },
     {
       "id": "prod-002",
@@ -130,11 +131,12 @@
       "branchIds": ["suc-norte", "suc-centro"],
       "illustrationType": "hatbox",
       "image": {
-        "url": null,
-        "alt": "Ilustración de muestra de Caja Imperial Dorada",
+        "url": "https://images.pexels.com/photos/18294717/pexels-photo-18294717.jpeg?auto=compress&cs=tinysrgb&w=960&h=720&fit=crop",
+        "alt": "Caja negra aterciopelada con rosas rojas — Caja Imperial Dorada (foto de referencia)",
+        "credit": "Foto de referencia — Pexels",
         "aspectRatio": "4:3"
       },
-      "updatedAt": "2026-12-23"
+      "updatedAt": "2026-12-26"
     },
     {
       "id": "prod-003",
@@ -159,11 +161,12 @@
       "branchIds": ["suc-centro"],
       "illustrationType": "roses",
       "image": {
-        "url": null,
-        "alt": "Ilustración de muestra de Dúo de Rosas de Autor",
+        "url": "https://images.pexels.com/photos/30386767/pexels-photo-30386767.jpeg?auto=compress&cs=tinysrgb&w=960&h=720&fit=crop",
+        "alt": "Ramo de rosas rosadas y crema con eucalipto — Dúo de Rosas de Autor (foto de referencia)",
+        "credit": "Foto de referencia — Pexels",
         "aspectRatio": "4:3"
       },
-      "updatedAt": "2026-12-23"
+      "updatedAt": "2026-12-26"
     },
     {
       "id": "prod-004",
@@ -188,11 +191,12 @@
       "branchIds": ["suc-norte"],
       "illustrationType": "centerpiece",
       "image": {
-        "url": null,
-        "alt": "Ilustración de muestra de Edición Aniversario Áureo",
+        "url": "https://images.pexels.com/photos/30191049/pexels-photo-30191049.jpeg?auto=compress&cs=tinysrgb&w=960&h=720&fit=crop",
+        "alt": "Arreglo floral de rosas crema y rosadas con eucalipto en base dorada — Edición Aniversario Áureo (foto de referencia)",
+        "credit": "Foto de referencia — Pexels",
         "aspectRatio": "4:3"
       },
-      "updatedAt": "2026-12-23"
+      "updatedAt": "2026-12-26"
     },
     {
       "id": "prod-005",
@@ -217,11 +221,12 @@
       "branchIds": ["suc-norte", "suc-centro"],
       "illustrationType": "orchid",
       "image": {
-        "url": null,
-        "alt": "Ilustración de muestra de Orquídea Nocturna",
+        "url": "https://images.pexels.com/photos/20723167/pexels-photo-20723167.jpeg?auto=compress&cs=tinysrgb&w=960&h=720&fit=crop",
+        "alt": "Orquídea Phalaenopsis blanca sobre fondo oscuro — Orquídea Nocturna (foto de referencia)",
+        "credit": "Foto de referencia — Pexels",
         "aspectRatio": "4:3"
       },
-      "updatedAt": "2026-12-23"
+      "updatedAt": "2026-12-26"
     },
     {
       "id": "prod-006",
@@ -246,11 +251,12 @@
       "branchIds": ["suc-norte", "suc-centro"],
       "illustrationType": "corporate",
       "image": {
-        "url": null,
-        "alt": "Ilustración de muestra de Centro Corporativo Atelier",
+        "url": "https://images.pexels.com/photos/41041822/pexels-photo-41041822.jpeg?auto=compress&cs=tinysrgb&w=960&h=720&fit=crop",
+        "alt": "Centro floral blanco en jarrones dorados con velas cálidas — Centro Corporativo Atelier (foto de referencia)",
+        "credit": "Foto de referencia — Pexels",
         "aspectRatio": "4:3"
       },
-      "updatedAt": "2026-12-23"
+      "updatedAt": "2026-12-26"
     }
   ],
   "valueProps": [
@@ -272,5 +278,313 @@
       "title": "Cobertura por sedes",
       "description": "Coordinación de entregas y recogidas desde las dos sucursales habilitadas en el catálogo (texto de prueba)."
     }
-  ]
+  ],
+  "bouquetBuilder": {
+    "maxFlowers": 2,
+    "defaults": {
+      "sizeId": "size-18",
+      "flowerIds": ["fl-rosas-rojas"],
+      "foliageId": "fol-eucalipto",
+      "wrappingId": "wrap-obsidiana",
+      "extraIds": ["ext-tarjeta"],
+      "occasion": "Aniversario"
+    },
+    "sizes": [
+      {
+        "id": "size-12",
+        "name": "Clásico",
+        "stems": 12,
+        "laborPrice": 20000,
+        "description": "Detalle sobrio ideal para sorprender."
+      },
+      {
+        "id": "size-18",
+        "name": "Signature",
+        "stems": 18,
+        "laborPrice": 28000,
+        "description": "Equilibrio perfecto de volumen y presencia."
+      },
+      {
+        "id": "size-24",
+        "name": "Imperial",
+        "stems": 24,
+        "laborPrice": 35000,
+        "description": "Ramo protagonista para celebraciones especiales."
+      },
+      {
+        "id": "size-36",
+        "name": "Gran Gala",
+        "stems": 36,
+        "laborPrice": 48000,
+        "description": "Composición de gran impacto y máxima elegancia."
+      }
+    ],
+    "flowers": [
+      {
+        "id": "fl-rosas-rojas",
+        "name": "Rosas rojas",
+        "pricePerStem": 5500,
+        "swatchColor": "#B81D33",
+        "note": "Clásicas de tallo largo y aroma suave."
+      },
+      {
+        "id": "fl-rosas-blancas",
+        "name": "Rosas blancas",
+        "pricePerStem": 5500,
+        "swatchColor": "#F3EDE0",
+        "note": "Elegancia atemporal y acabado luminoso."
+      },
+      {
+        "id": "fl-rosas-rosadas",
+        "name": "Rosas rosadas",
+        "pricePerStem": 5500,
+        "swatchColor": "#E396A8",
+        "note": "Tono romántico ideal para aniversarios y cumpleaños."
+      },
+      {
+        "id": "fl-girasoles",
+        "name": "Girasoles",
+        "pricePerStem": 6000,
+        "swatchColor": "#E6B422",
+        "note": "Energía cálida y gran duración en florero."
+      },
+      {
+        "id": "fl-tulipanes",
+        "name": "Tulipanes importados",
+        "pricePerStem": 9500,
+        "swatchColor": "#D96B8C",
+        "note": "Silueta moderna sujeta a temporada."
+      },
+      {
+        "id": "fl-lirios",
+        "name": "Lirios orientales",
+        "pricePerStem": 8000,
+        "swatchColor": "#F7E3D4",
+        "note": "Flor de gran porte y fragancia envolvente."
+      },
+      {
+        "id": "fl-gerberas",
+        "name": "Gerberas",
+        "pricePerStem": 4800,
+        "swatchColor": "#E87A48",
+        "note": "Textura alegre con colores vibrantes."
+      },
+      {
+        "id": "fl-astromelias",
+        "name": "Astromelias",
+        "pricePerStem": 4000,
+        "swatchColor": "#C77DBB",
+        "note": "Variedad delicada de excelente durabilidad."
+      }
+    ],
+    "foliages": [
+      {
+        "id": "fol-eucalipto",
+        "name": "Eucalipto aromático",
+        "price": 15000,
+        "description": "Tono verde plateado con fragancia fresca."
+      },
+      {
+        "id": "fol-ruscus",
+        "name": "Ruscus italiano",
+        "price": 12000,
+        "description": "Hojas finas verde profundo para un marco limpio."
+      },
+      {
+        "id": "fol-gypsophila",
+        "name": "Gypsophila (velo de novia)",
+        "price": 18000,
+        "description": "Toque etéreo de pequeñas flores blancas."
+      },
+      {
+        "id": "fol-mix",
+        "name": "Mix botánico de autor",
+        "price": 26000,
+        "description": "Eucalipto, ruscus y rellenos finos de temporada."
+      }
+    ],
+    "wrappings": [
+      {
+        "id": "wrap-obsidiana",
+        "name": "Papel negro mate + cinta dorada",
+        "price": 18000,
+        "style": "paper-dark",
+        "description": "Presentación insignia de la casa en doble capa."
+      },
+      {
+        "id": "wrap-kraft",
+        "name": "Papel kraft artesanal",
+        "price": 12000,
+        "style": "paper-kraft",
+        "description": "Acabado natural y cálido con lazo satinado."
+      },
+      {
+        "id": "wrap-marfil",
+        "name": "Papel marfil editorial",
+        "price": 20000,
+        "style": "paper-ivory",
+        "description": "Contraste suave y luminoso con sello dorado."
+      },
+      {
+        "id": "wrap-caja",
+        "name": "Caja rígida de lujo negra",
+        "price": 45000,
+        "style": "box-dark",
+        "description": "Base hidratada lista para exhibir sin florero."
+      },
+      {
+        "id": "wrap-florero",
+        "name": "Florero de vidrio / cerámica",
+        "price": 42000,
+        "style": "vase",
+        "description": "Entrega lista para decorar mesa o recepción."
+      }
+    ],
+    "extras": [
+      {
+        "id": "ext-tarjeta",
+        "name": "Tarjeta dedicatoria personalizada",
+        "price": 0,
+        "description": "Incluida sin costo con tu mensaje."
+      },
+      {
+        "id": "ext-chocolates",
+        "name": "Caja de chocolates artesanales",
+        "price": 38000,
+        "description": "Selección gourmet ideal para acompañar el ramo."
+      },
+      {
+        "id": "ext-globo",
+        "name": "Globo metálico conmemorativo",
+        "price": 18000,
+        "description": "Acabado dorado o negro acorde a la ocasión."
+      },
+      {
+        "id": "ext-peluche",
+        "name": "Peluche clásico suave",
+        "price": 45000,
+        "description": "Complemento tierno en tonos neutros."
+      },
+      {
+        "id": "ext-vino",
+        "name": "Botella de vino reserva (referencia)",
+        "price": 65000,
+        "description": "Disponible solo para entrega a mayores de edad."
+      }
+    ],
+    "occasions": [
+      "Aniversario",
+      "Cumpleaños",
+      "Amor y romance",
+      "Agradecimiento",
+      "Condolencias",
+      "Sin ocasión específica"
+    ]
+  },
+  "careGuide": {
+    "generalSteps": [
+      {
+        "step": "01",
+        "icon": "scissors",
+        "title": "Corta los tallos en diagonal (45°)",
+        "description": "Recorta entre 1 y 2 cm con tijeras limpias antes de poner las flores en agua. El corte inclinado mejora la hidratación."
+      },
+      {
+        "step": "02",
+        "icon": "droplet",
+        "title": "Cambia el agua cada 2 días",
+        "description": "Lava el florero y rellénalo con agua fresca a temperatura ambiente. Retira el alimento floral agotado al cambiarla."
+      },
+      {
+        "step": "03",
+        "icon": "sun",
+        "title": "Ubícalas en un lugar fresco sin sol directo",
+        "description": "Evita ventanas con sol fuerte, calefactores o corrientes intensas de aire para que los pétalos no se deshidraten."
+      },
+      {
+        "step": "04",
+        "icon": "box",
+        "title": "Hidrata la espuma floral en arreglos en caja",
+        "description": "Vierte suavemente un poco de agua fría sobre el centro de la espuma cada 2 días sin desbordar ni mojar la caja."
+      },
+      {
+        "step": "05",
+        "icon": "sparkle",
+        "title": "Retira pétalos u hojas marchitas a tiempo",
+        "description": "Mantener el arreglo limpio evita bacterias en el agua y ayuda a que las demás flores duren varios días más."
+      }
+    ],
+    "flowerGuides": [
+      {
+        "id": "care-rosas",
+        "name": "Rosas",
+        "duration": "7 a 12 días",
+        "waterFrequency": "Cada 2 días",
+        "light": "Luz indirecta fresca",
+        "tips": [
+          "Retira los pétalos exteriores protectores (pétalos guarda) si lucen marcados al recibirlas.",
+          "Limpia cualquier hoja que quede sumergida bajo el nivel del agua en el florero.",
+          "Recorta el tallo en 45° cada dos días, preferiblemente con cuchilla o tijera bien afilada.",
+          "Rocía una bruma ligera solo en los pétalos si el ambiente es muy seco."
+        ],
+        "proTip": "Mantén el nivel de agua a la mitad del florero: las rosas absorben mejor en agua limpia y poco profunda que se renueve con frecuencia."
+      },
+      {
+        "id": "care-orquideas",
+        "name": "Orquídeas en matera",
+        "duration": "Varias semanas / reflorecen",
+        "waterFrequency": "Cada 7 a 10 días",
+        "light": "Luz brillante filtrada",
+        "tips": [
+          "Riega solo cuando las raíces internas se vean gris plateado; si están verdes aún tienen humedad.",
+          "Deja escurrir completamente el exceso de agua antes de volver a ponerla en la matera decorativa.",
+          "No mojes el centro de la corona ni las flores para prevenir manchas u hongos.",
+          "Ubícala cerca de una ventana iluminada con cortina suave, lejos de corrientes frías."
+        ],
+        "proTip": "Cuando terminen de caer las flores, corta la vara sobre el tercer nudo si sigue verde para estimular una nueva floración."
+      },
+      {
+        "id": "care-caja",
+        "name": "Arreglos en caja / espuma",
+        "duration": "6 a 10 días",
+        "waterFrequency": "Cada 2 días (poca cantidad)",
+        "light": "Ambiente fresco y ventilado",
+        "tips": [
+          "No saques las flores de la espuma floral: están fijadas y cortadas para hidratarse allí.",
+          "Agrega agua lentamente entre los tallos usando un vaso pequeño o jeringa con punta delgada.",
+          "Evita salpicar el cartón aterciopelado o los detalles metálicos de la caja.",
+          "Verifica con un dedo que la espuma se sienta húmeda al tacto sin formar charcos."
+        ],
+        "proTip": "Un cuarto de taza de agua fresca suele ser suficiente en cada riego; dosifica según el tamaño de la caja."
+      },
+      {
+        "id": "care-tulipanes-lirios",
+        "name": "Tulipanes y lirios",
+        "duration": "6 a 10 días",
+        "waterFrequency": "Cada 1 a 2 días",
+        "light": "Fresca e indirecta",
+        "tips": [
+          "Los tulipanes siguen creciendo y se inclinan hacia la luz: gira el florero a diario para mantenerlos erguidos.",
+          "Usa poca agua bien fría en tulipanes para evitar que el tallo se ablande demasiado rápido.",
+          "En los lirios, retira con cuidado el polen anaranjado (anteras) al abrir para prolongar la flor y evitar manchas.",
+          "Recorta los tallos ligeramente cada vez que renueves el agua del recipiente."
+        ],
+        "proTip": "Mantén los tulipanes alejados de narcisos frescos en el mismo florero, ya que su savia reduce la vida útil de los tulipanes."
+      }
+    ],
+    "avoidItems": [
+      {
+        "title": "Sol directo o fuentes de calor",
+        "description": "Acercarlas a ventanas soleadas, estufas o electrodomésticos cálidos acelera la pérdida de humedad y marchita los bordes."
+      },
+      {
+        "title": "Frutas maduras cerca (etileno)",
+        "description": "Manzanas, bananos y cítricos liberan gas etileno de forma natural, lo que hace que las flores envejezcan mucho más rápido."
+      },
+      {
+        "title": "Hojas sumergidas en el agua",
+        "description": "El follaje bajo el agua se descompone en pocas horas, genera bacterias y obstruye los tallos impidiendo que beban."
+      }
+    ]
+  }
 }

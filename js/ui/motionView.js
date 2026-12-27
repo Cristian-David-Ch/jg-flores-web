@@ -113,8 +113,10 @@ export function initHeroSlider({ catalog, onConsultProduct, onExploreCategory })
     slide.setAttribute('aria-hidden', String(index !== 0));
 
     const media = document.createElement('div');
-    media.className = 'hero-slide-media';
-    media.append(createProductMedia(product));
+    media.className = product.image?.url
+      ? 'hero-slide-media hero-slide-media--photo'
+      : 'hero-slide-media';
+    media.append(createProductMedia(product, { eager: index === 0 }));
 
     const body = document.createElement('div');
     body.className = 'hero-slide-body';
@@ -269,8 +271,14 @@ export function renderCollectionsStrip({ catalog, onSelectCategory }) {
     btn.setAttribute('aria-pressed', 'false');
 
     const thumb = document.createElement('span');
-    thumb.className = 'collection-thumb';
-    thumb.append(createProductMedia({ illustrationType: cat.illustrationType, name: cat.name }));
+    thumb.className = cat.image?.url
+      ? 'collection-thumb collection-thumb--photo'
+      : 'collection-thumb';
+    thumb.append(createProductMedia({
+      illustrationType: cat.illustrationType,
+      image: cat.image,
+      name: cat.name,
+    }));
 
     const info = document.createElement('span');
     info.className = 'collection-info';

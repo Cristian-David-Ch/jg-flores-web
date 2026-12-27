@@ -79,7 +79,7 @@ export function initNavigation() {
   }
 
   // Resaltado discreto de la sección activa en navegación
-  const sectionIds = ['colecciones', 'catalogo', 'nosotros', 'sucursales', 'contacto'];
+  const sectionIds = ['colecciones', 'catalogo', 'armar-ramo', 'cuidar-flores', 'nosotros', 'sucursales', 'contacto'];
   if (typeof IntersectionObserver === 'function') {
     const sectionObserver = new IntersectionObserver(
       (entries) => {

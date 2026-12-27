@@ -38,9 +38,9 @@
         </a>
 
         <nav class="desktop-nav" aria-label="Navegación principal">
-          <a href="#colecciones" data-nav-link="colecciones">Colecciones</a>
           <a href="#catalogo" data-nav-link="catalogo">Catálogo</a>
-          <a href="#nosotros" data-nav-link="nosotros">Nosotros</a>
+          <a href="#armar-ramo" data-nav-link="armar-ramo">Armar mi ramo</a>
+          <a href="#cuidar-flores" data-nav-link="cuidar-flores">Cómo cuidar mis flores</a>
           <a href="#sucursales" data-nav-link="sucursales">Sucursales</a>
           <a href="#contacto" data-nav-link="contacto">Contacto</a>
           <button type="button" class="btn btn--whatsapp btn--compact" id="header-wa-btn">
@@ -62,6 +62,8 @@
       <nav class="mobile-nav" id="mobile-nav" data-open="false" aria-label="Menú móvil">
         <a href="#colecciones" data-nav-link="colecciones">Colecciones</a>
         <a href="#catalogo" data-nav-link="catalogo">Catálogo</a>
+        <a href="#armar-ramo" data-nav-link="armar-ramo">Armar mi ramo</a>
+        <a href="#cuidar-flores" data-nav-link="cuidar-flores">Cómo cuidar mis flores</a>
         <a href="#nosotros" data-nav-link="nosotros">Nosotros</a>
         <a href="#sucursales" data-nav-link="sucursales">Sucursales</a>
         <a href="#contacto" data-nav-link="contacto">Contacto</a>
@@ -85,6 +87,7 @@
           </p>
           <div class="hero-actions">
             <a class="btn btn--primary" href="#catalogo">Explorar catálogo</a>
+            <a class="btn btn--secondary" href="#armar-ramo">Armar mi ramo</a>
             <button type="button" class="btn btn--whatsapp" id="hero-wa-btn">
               Pedir por WhatsApp
             </button>
@@ -198,7 +201,177 @@
       </div>
     </section>
 
-    <!-- 4. Propuesta de valor -->
+    <!-- 4. Módulo interactivo: Armar mi ramo + cotizador -->
+    <section class="section reveal-on-scroll" id="armar-ramo">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title">Armar mi ramo</h2>
+            <p class="section-desc">
+              Elige tamaño, flores, follaje, presentación y complementos para generar una cotización estimada en COP al instante.
+            </p>
+          </div>
+          <button type="button" class="btn btn--secondary btn--compact" id="builder-reset-btn">
+            Reiniciar selección
+          </button>
+        </div>
+
+        <div class="builder-layout">
+          <div class="builder-steps">
+            <div class="builder-step">
+              <div class="builder-step-head">
+                <span class="builder-step-num tabular">1</span>
+                <h3>Tamaño del ramo</h3>
+              </div>
+              <div class="options-grid options-grid--sizes" id="builder-sizes" role="group" aria-label="Seleccionar tamaño del ramo"></div>
+            </div>
+
+            <div class="builder-step">
+              <div class="builder-step-head">
+                <span class="builder-step-num tabular">2</span>
+                <div>
+                  <h3>Flores principales</h3>
+                  <p class="builder-step-hint" id="builder-flower-hint">Puedes combinar hasta 2 flores.</p>
+                </div>
+              </div>
+              <div class="options-grid options-grid--flowers" id="builder-flowers" role="group" aria-label="Seleccionar flores principales"></div>
+            </div>
+
+            <div class="builder-step">
+              <div class="builder-step-head">
+                <span class="builder-step-num tabular">3</span>
+                <h3>Follaje</h3>
+              </div>
+              <div class="options-grid options-grid--two" id="builder-foliages" role="group" aria-label="Seleccionar follaje"></div>
+            </div>
+
+            <div class="builder-step">
+              <div class="builder-step-head">
+                <span class="builder-step-num tabular">4</span>
+                <h3>Presentación y empaque</h3>
+              </div>
+              <div class="options-grid options-grid--two" id="builder-wrappings" role="group" aria-label="Seleccionar presentación y empaque"></div>
+            </div>
+
+            <div class="builder-step">
+              <div class="builder-step-head">
+                <span class="builder-step-num tabular">5</span>
+                <h3>Extras y dedicatoria</h3>
+              </div>
+              <div class="extras-list" id="builder-extras" role="group" aria-label="Seleccionar extras opcionales"></div>
+
+              <div class="builder-fields">
+                <div class="field-group">
+                  <label class="field-label" for="builder-occasion">Ocasión</label>
+                  <select id="builder-occasion" class="builder-select"></select>
+                </div>
+                <div class="field-group">
+                  <div class="field-label-row">
+                    <label class="field-label" for="builder-dedication">Mensaje para la tarjeta (opcional)</label>
+                    <span class="field-counter tabular" id="builder-dedication-count">0 / 180</span>
+                  </div>
+                  <textarea
+                    id="builder-dedication"
+                    class="builder-textarea"
+                    rows="3"
+                    maxlength="180"
+                    placeholder="Ej. Feliz aniversario, gracias por cada momento compartido..."
+                  ></textarea>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <aside class="builder-summary" aria-label="Resumen de tu ramo personalizado">
+            <div class="summary-preview" id="builder-preview-media"></div>
+            <p class="summary-subtitle" id="builder-preview-subtitle">Cargando configuración...</p>
+
+            <ul class="breakdown-list" id="builder-breakdown" aria-label="Desglose de precios"></ul>
+
+            <div class="summary-total-row">
+              <span>Total estimado</span>
+              <strong class="summary-total tabular" id="builder-total" aria-live="polite">$ 0 COP</strong>
+            </div>
+
+            <p class="summary-note">
+              Precios de referencia en COP sujetos a disponibilidad de flor de temporada.
+            </p>
+
+            <div class="summary-actions">
+              <button type="button" class="btn btn--primary" id="builder-generate-btn">
+                Generar cotización
+              </button>
+              <button type="button" class="btn btn--whatsapp" id="builder-wa-btn">
+                Cotizar por WhatsApp
+              </button>
+            </div>
+          </aside>
+        </div>
+
+        <article class="quote-card" id="quote-result" hidden aria-live="polite">
+          <div class="quote-header">
+            <div>
+              <span class="category-chip">Cotización generada</span>
+              <h3 class="quote-title">Resumen de tu ramo personalizado</h3>
+            </div>
+            <div class="quote-ref">
+              <strong class="tabular" id="quote-code">COT-00000000-XXXX</strong>
+              <span id="quote-date"></span>
+            </div>
+          </div>
+
+          <p class="quote-meta" id="quote-meta"></p>
+
+          <ul class="breakdown-list breakdown-list--quote" id="quote-summary-list"></ul>
+
+          <div class="summary-total-row summary-total-row--quote">
+            <span>Total estimado de cotización</span>
+            <strong class="summary-total tabular" id="quote-total">$ 0 COP</strong>
+          </div>
+
+          <div class="quote-actions">
+            <button type="button" class="btn btn--whatsapp" id="quote-wa-btn">
+              Enviar cotización por WhatsApp
+            </button>
+            <button type="button" class="btn btn--secondary" id="quote-copy-btn">
+              Copiar cotización
+            </button>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- 5. Módulo interactivo: Cómo cuidar mis flores -->
+    <section class="section reveal-on-scroll" id="cuidar-flores">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title">Cómo cuidar mis flores</h2>
+            <p class="section-desc">
+              Sigue estas recomendaciones prácticas para mantener tu arreglo fresco, vibrante y duradero por más días.
+            </p>
+          </div>
+        </div>
+
+        <div class="care-steps-grid" id="care-steps-grid"></div>
+
+        <div class="care-guide-block">
+          <div class="care-guide-intro">
+            <h3>Guía por tipo de flor o arreglo</h3>
+            <p>Selecciona el tipo de composición para ver su frecuencia de riego, luz ideal y recomendaciones específicas.</p>
+          </div>
+          <div class="filter-bar care-tabs" id="care-tabs" role="tablist" aria-label="Seleccionar guía de cuidado"></div>
+          <div class="care-panel" id="care-panel" role="tabpanel" aria-live="polite"></div>
+        </div>
+
+        <div class="care-avoid-block">
+          <h3>Qué evitar</h3>
+          <div class="care-avoid-grid" id="care-avoid-grid"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. Propuesta de valor -->
     <section class="section reveal-on-scroll" id="nosotros">
       <div class="container">
         <div class="section-header">
@@ -213,7 +386,7 @@
       </div>
     </section>
 
-    <!-- 5. Sucursales y cobertura -->
+    <!-- 7. Sucursales y cobertura -->
     <section class="section reveal-on-scroll" id="sucursales">
       <div class="container">
         <div class="section-header">
@@ -228,7 +401,7 @@
       </div>
     </section>
 
-    <!-- 6. Contacto personalizado -->
+    <!-- 8. Contacto personalizado -->
     <section class="section section--last reveal-on-scroll" id="contacto">
       <div class="container">
         <div class="contact-card">
@@ -252,6 +425,8 @@
       <div class="footer-links">
         <a href="#colecciones">Colecciones</a>
         <a href="#catalogo">Catálogo</a>
+        <a href="#armar-ramo">Armar mi ramo</a>
+        <a href="#cuidar-flores">Cómo cuidar mis flores</a>
         <a href="#nosotros">Nosotros</a>
         <a href="#sucursales">Sucursales</a>
         <a href="#contacto">Contacto</a>
@@ -280,6 +455,7 @@
         </div>
         <button type="button" class="modal-close" id="product-modal-close">Cerrar</button>
       </div>
+      <div class="modal-media" id="modal-media"></div>
       <p class="modal-description" id="modal-description"></p>
       <div class="modal-meta">
         <div><strong>Precio:</strong> <span class="tabular" id="modal-price"></span></div>
