@@ -1,16 +1,30 @@
 /**
- * Adaptador de datos del catálogo público — Contrato v1.0.0.
+ * Adaptador de datos del catálogo público — Contrato v1.0.0 / v2.0.0.
  *
  * Módulo puro (sin dependencias del DOM) para facilitar pruebas unitarias en Node.js
- * y permitir cambiar el origen de datos (JSON estático hoy → exportación del CRM mañana)
- * sin modificar los componentes de la interfaz.
+ * y permitir cambiar el origen de datos (JSON estático hoy → exportación del CRM
+ * en Google Apps Script + Google Sheets mañana, PM-003) sin modificar la interfaz.
  */
+
+const SUPPORTED_SCHEMA_PREFIXES = ['1.', '2.'];
 
 const COP_FORMATTER = new Intl.NumberFormat('es-CO', {
   style: 'currency',
   currency: 'COP',
   maximumFractionDigits: 0,
 });
+
+const DEFAULT_PRICE_RANGES = [
+  { id: 'all', label: 'Todos los precios', min: null, max: null },
+  { id: 'under-200', label: 'Hasta $200.000', min: null, max: 200000 },
+  { id: '200-300', label: '$200.000 – $300.000', min: 200001, max: 300000 },
+  { id: 'over-300', label: 'Más de $300.000', min: 300001, max: null },
+];
+
+const DELIVERY_MODE_LABELS = {
+  domicilio: 'Domicilio',
+  recoger: 'Recoger en sede',
+};
 
 /**
  * Normaliza texto para comparaciones sin distinción de mayúsculas ni tildes.
@@ -31,6 +45,49 @@ export function formatPriceCOP(amount) {
     throw new RangeError(`Precio COP inválido: ${amount}`);
   }
   return `${COP_FORMATTER.format(Math.round(amount))} COP`;
+}
+
+/**
+ * Verifica que un número telefónico internacional tenga entre 10 y 15 dígitos.
+ */
+export function isValidWhatsAppNumber(number) {
+  const digits = String(number ?? '').replace(/[^\d]/g, '');
+  return /^\d{10,15}$/.test(digits);
+}
+
+/**
+ * Devuelve los rangos de precio configurados en el catálogo (fuente única).
+ */
+export function getPriceRanges(catalog) {
+  const configured = catalog?.catalogConfig?.priceRanges;
+  if (Array.isArray(configured) && configured.length > 0) {
+    return configured;
+  }
+  return DEFAULT_PRICE_RANGES;
+}
+
+/**
+ * Devuelve las modalidades de entrega configuradas en el catálogo.
+ */
+export function getDeliveryModes(catalog) {
+  const configured = catalog?.catalogConfig?.deliveryModes;
+  if (Array.isArray(configured) && configured.length > 0) {
+    return configured;
+  }
+  return [
+    { id: 'domicilio', label: 'Domicilio', note: 'Costo según zona (confirmado por WhatsApp)' },
+    { id: 'recoger', label: 'Recoger en sede', note: 'Sin costo de domicilio' },
+  ];
+}
+
+/**
+ * Devuelve las ocasiones activas ordenadas para descubrimiento comercial.
+ */
+export function getOccasions(catalog) {
+  const list = Array.isArray(catalog?.occasions) ? catalog.occasions : [];
+  return [...list]
+    .filter((item) => item && item.active !== false)
+    .sort((a, b) => (a.displayOrder ?? 999) - (b.displayOrder ?? 999));
 }
 
 /**
@@ -55,50 +112,98 @@ export async function loadCatalog(sourceUrl = './data/catalog.mock.json', fetchI
     !Array.isArray(data.branches) ||
     !Array.isArray(data.products)
   ) {
-    throw new Error('El formato del catálogo no cumple el contrato v1.0.0.');
+    throw new Error('El formato del catálogo no cumple el contrato v1.0.0 / v2.0.0.');
+  }
+
+  if (
+    data.schemaVersion &&
+    !SUPPORTED_SCHEMA_PREFIXES.some((prefix) => String(data.schemaVersion).startsWith(prefix))
+  ) {
+    throw new Error(`Versión de contrato no soportada: ${data.schemaVersion}.`);
   }
 
   const categories = [...data.categories]
     .filter((cat) => cat.active !== false)
     .sort((a, b) => (a.displayOrder ?? 999) - (b.displayOrder ?? 999));
 
+  const occasions = Array.isArray(data.occasions)
+    ? [...data.occasions]
+      .filter((occ) => occ.active !== false)
+      .sort((a, b) => (a.displayOrder ?? 999) - (b.displayOrder ?? 999))
+    : [];
+
   const branches = data.branches.filter((branch) => branch.active !== false);
-  const products = data.products.filter((product) => product.available !== false);
+  const products = data.products.filter(
+    (product) => product.available !== false && Number.isFinite(product.price) && product.price > 0
+  );
 
   return {
     ...data,
     categories,
+    occasions,
     branches,
     products,
   };
 }
 
-const PRICE_RANGES = {
-  all: () => true,
-  'under-200': (price) => price <= 200000,
-  '200-300': (price) => price > 200000 && price <= 300000,
-  'over-300': (price) => price > 300000,
-};
+function matchesPriceRange(price, priceRangeId, priceRanges = DEFAULT_PRICE_RANGES) {
+  if (!priceRangeId || priceRangeId === 'all') return true;
+  const range = (Array.isArray(priceRanges) ? priceRanges : DEFAULT_PRICE_RANGES)
+    .find((item) => item.id === priceRangeId);
+  if (!range) return true;
+  if (Number.isFinite(range.min) && price < range.min) return false;
+  if (Number.isFinite(range.max) && price > range.max) return false;
+  return true;
+}
 
 /**
- * Filtra y ordena productos por categoría, rango de precio COP y término de búsqueda libre.
+ * Filtra y ordena productos por categoría, ocasión, rango de precio COP,
+ * destacados, favoritos y término de búsqueda libre.
  */
 export function filterProducts(
   products,
-  { categoryId = 'all', query = '', priceRange = 'all', sortBy = 'featured', featuredOnly = false } = {},
-  categories = []
+  {
+    categoryId = 'all',
+    occasionId = 'all',
+    query = '',
+    priceRange = 'all',
+    sortBy = 'featured',
+    featuredOnly = false,
+    favoriteIds = null,
+    favoritesOnly = false,
+    priceRanges = null,
+  } = {},
+  categories = [],
+  occasions = []
 ) {
   const categoryNames = new Map(categories.map((cat) => [cat.id, normalizeText(cat.name)]));
+  const occasionNames = new Map(occasions.map((occ) => [occ.id, normalizeText(occ.name)]));
   const normalizedQuery = normalizeText(query);
-  const matchesPrice = PRICE_RANGES[priceRange] ?? PRICE_RANGES.all;
+  const activeRanges = Array.isArray(priceRanges) && priceRanges.length > 0
+    ? priceRanges
+    : DEFAULT_PRICE_RANGES;
+  const favSet = favoriteIds instanceof Set
+    ? favoriteIds
+    : Array.isArray(favoriteIds)
+      ? new Set(favoriteIds)
+      : null;
 
   const filtered = products.filter((product) => {
     if (product.available === false) return false;
     if (featuredOnly && product.featured !== true) return false;
+    if (favoritesOnly && (!favSet || !favSet.has(product.id))) return false;
     if (categoryId !== 'all' && product.categoryId !== categoryId) return false;
-    if (!matchesPrice(product.price)) return false;
+    if (occasionId !== 'all') {
+      const prodOccasions = Array.isArray(product.occasionIds) ? product.occasionIds : [];
+      if (!prodOccasions.includes(occasionId)) return false;
+    }
+    if (!matchesPriceRange(product.price, priceRange, activeRanges)) return false;
 
     if (!normalizedQuery) return true;
+
+    const prodOccasionLabels = (Array.isArray(product.occasionIds) ? product.occasionIds : [])
+      .map((id) => occasionNames.get(id) ?? '')
+      .join(' ');
 
     const haystack = [
       product.name,
@@ -106,6 +211,7 @@ export function filterProducts(
       product.description,
       product.sku,
       categoryNames.get(product.categoryId) ?? '',
+      prodOccasionLabels,
     ]
       .map(normalizeText)
       .join(' ');
@@ -136,6 +242,29 @@ export function getFeaturedProducts(catalog) {
     : [];
   const featured = products.filter((product) => product.featured === true);
   return featured.length > 0 ? featured : products.slice(0, 3);
+}
+
+/**
+ * Devuelve productos relacionados por categoría u ocasiones compartidas.
+ */
+export function getRelatedProducts(catalog, product, limit = 3) {
+  if (!product || !Array.isArray(catalog?.products)) return [];
+  const targetOccasions = new Set(Array.isArray(product.occasionIds) ? product.occasionIds : []);
+
+  const candidates = catalog.products
+    .filter((item) => item.id !== product.id && item.available !== false)
+    .map((item) => {
+      let score = 0;
+      if (item.categoryId === product.categoryId) score += 2;
+      for (const occId of item.occasionIds || []) {
+        if (targetOccasions.has(occId)) score += 1;
+      }
+      if (item.featured) score += 0.25;
+      return { item, score };
+    })
+    .sort((a, b) => b.score - a.score || a.item.price - b.item.price);
+
+  return candidates.slice(0, Math.max(0, limit)).map((entry) => entry.item);
 }
 
 /**
@@ -180,6 +309,25 @@ export function getBranches(catalog) {
 }
 
 /**
+ * Formatea una línea legible de modalidad, sede y fecha de entrega.
+ */
+export function formatDeliveryDetails({ deliveryType = '', deliveryDate = '', branchName = '' } = {}) {
+  const parts = [];
+  if (deliveryType) {
+    parts.push(DELIVERY_MODE_LABELS[deliveryType] || String(deliveryType).trim());
+  }
+  if (deliveryType === 'recoger' && branchName) {
+    parts.push(`Sede: ${String(branchName).trim()}`);
+  } else if (branchName && deliveryType !== 'recoger') {
+    parts.push(`Sede sugerida: ${String(branchName).trim()}`);
+  }
+  if (deliveryDate && /^\d{4}-\d{2}-\d{2}$/.test(String(deliveryDate).trim())) {
+    parts.push(`Fecha: ${String(deliveryDate).trim()}`);
+  }
+  return parts.join(' · ');
+}
+
+/**
  * Construye y valida una URL estándar de redirección a WhatsApp (wa.me).
  */
 export function buildWhatsAppUrl({ number, message }) {
@@ -206,9 +354,34 @@ export function buildGeneralWhatsAppPayload(catalog) {
   };
 }
 
-export function buildProductWhatsAppPayload(catalog, product) {
+export function buildProductWhatsAppPayload(
+  catalog,
+  product,
+  { quantity = 1, deliveryType = '', deliveryDate = '', branchName = '' } = {}
+) {
   const number = catalog.brand.whatsappNumber;
-  const message = `Hola ${catalog.brand.brandName}, me interesa "${product.name}" (${product.sku}) por ${formatPriceCOP(product.price)}.`;
+  const safeQty = Number.isInteger(quantity) && quantity >= 1 && quantity <= 20 ? quantity : 1;
+  if (!Number.isFinite(product?.price) || product.price <= 0) {
+    throw new RangeError(`Precio inválido para producto "${product?.sku ?? product?.id ?? ''}"`);
+  }
+  const subtotal = product.price * safeQty;
+  const lines = [
+    safeQty > 1
+      ? `Hola ${catalog.brand.brandName}, me interesan ${safeQty} unidades de "${product.name}" (${product.sku}).`
+      : `Hola ${catalog.brand.brandName}, me interesa "${product.name}" (${product.sku}) por ${formatPriceCOP(product.price)}.`,
+  ];
+
+  if (safeQty > 1) {
+    lines.push(`• Valor unitario: ${formatPriceCOP(product.price)}`);
+    lines.push(`• Subtotal estimado: ${formatPriceCOP(subtotal)}`);
+  }
+
+  const deliveryText = formatDeliveryDetails({ deliveryType, deliveryDate, branchName });
+  if (deliveryText) {
+    lines.push(`• Entrega: ${deliveryText}`);
+  }
+
+  const message = lines.join('\n');
   return {
     flowLabel: `Arreglo (${product.sku})`,
     number,

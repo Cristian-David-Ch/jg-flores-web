@@ -1,12 +1,15 @@
 /**
- * Vista del catálogo: buscador en vivo, ordenamiento, filtros por categoría
- * y rangos de precio COP (deslizables en móvil), contador y estado vacío.
+ * Vista del catálogo: buscador en vivo, ordenamiento, filtros administrables por
+ * categoría, ocasión y rango de precio COP, switch Solo destacados y favoritos.
  */
 
 import {
   buildProductWhatsAppPayload,
   filterProducts,
   formatPriceCOP,
+  getOccasions,
+  getPriceRanges,
+  isValidWhatsAppNumber,
 } from '../services/catalogService.js';
 import { createProductMedia } from './illustrations.js';
 import {
@@ -16,36 +19,40 @@ import {
   createMorphButton,
 } from './microInteractions.js';
 
-const PRICE_OPTIONS = [
-  { id: 'all', label: 'Todos los precios' },
-  { id: 'under-200', label: 'Hasta $200.000' },
-  { id: '200-300', label: '$200.000 – $300.000' },
-  { id: 'over-300', label: 'Más de $300.000' },
-];
-
 export function initCatalogView({
   catalog,
   onSelectProduct,
   onRequestWhatsApp,
   onCategoryChange = () => {},
+  onNotify = () => {},
+  favoritesStore = null,
+  whatsappAllowed = true,
 }) {
   const filterBar = document.getElementById('filter-bar');
+  const occasionBar = document.getElementById('occasion-filter-bar');
   const priceBar = document.getElementById('price-filter-bar');
   const sortSelect = document.getElementById('catalog-sort');
   const featuredToggleMount = document.getElementById('catalog-featured-toggle');
+  const favoritesBtn = document.getElementById('catalog-favorites-btn');
   const grid = document.getElementById('catalog-grid');
   const counter = document.getElementById('catalog-counter');
   const searchInput = document.getElementById('catalog-search');
   const clearBtn = document.getElementById('catalog-search-clear');
 
   const categoryMap = new Map(catalog.categories.map((cat) => [cat.id, cat]));
+  const priceRanges = getPriceRanges(catalog);
+  const occasions = getOccasions(catalog);
+  const canOrderWhatsApp = whatsappAllowed && isValidWhatsAppNumber(catalog.brand?.whatsappNumber);
+
   const cardCache = new Map();
   const state = {
     categoryId: 'all',
+    occasionId: 'all',
     query: '',
     priceRange: 'all',
     sortBy: 'featured',
     featuredOnly: false,
+    favoritesOnly: false,
   };
 
   let featuredSwitchEl = null;
@@ -54,10 +61,34 @@ export function initCatalogView({
     clearBtn.hidden = state.query.trim().length === 0;
   }
 
+  function syncFavoritesUI() {
+    const count = favoritesStore ? favoritesStore.count() : 0;
+    if (favoritesBtn) {
+      favoritesBtn.textContent = `Favoritos (${count})`;
+      favoritesBtn.setAttribute('aria-pressed', String(state.favoritesOnly));
+    }
+    for (const [productId, card] of cardCache.entries()) {
+      const btn = card.querySelector('.fav-btn');
+      if (!btn || !favoritesStore) continue;
+      const isFav = favoritesStore.has(productId);
+      btn.setAttribute('aria-pressed', String(isFav));
+      btn.setAttribute(
+        'aria-label',
+        isFav ? 'Quitar de favoritos' : 'Guardar en favoritos'
+      );
+      btn.textContent = isFav ? '★' : '☆';
+    }
+  }
+
   function syncFilterButtons() {
     filterBar.querySelectorAll('.filter-pill').forEach((btn) => {
       btn.setAttribute('aria-pressed', String(btn.dataset.categoryId === state.categoryId));
     });
+    if (occasionBar) {
+      occasionBar.querySelectorAll('.occasion-pill').forEach((btn) => {
+        btn.setAttribute('aria-pressed', String(btn.dataset.occasionId === state.occasionId));
+      });
+    }
     if (priceBar) {
       priceBar.querySelectorAll('.price-pill').forEach((btn) => {
         btn.setAttribute('aria-pressed', String(btn.dataset.priceRange === state.priceRange));
@@ -69,6 +100,7 @@ export function initCatalogView({
     if (featuredSwitchEl) {
       featuredSwitchEl.setAttribute('aria-checked', String(state.featuredOnly));
     }
+    syncFavoritesUI();
   }
 
   function selectCategory(categoryId, { scrollToCatalog = false } = {}) {
@@ -84,10 +116,12 @@ export function initCatalogView({
 
   function resetAllFilters() {
     state.categoryId = 'all';
+    state.occasionId = 'all';
     state.query = '';
     state.priceRange = 'all';
     state.sortBy = 'featured';
     state.featuredOnly = false;
+    state.favoritesOnly = false;
     searchInput.value = '';
     updateClearVisibility();
     syncFilterButtons();
@@ -125,9 +159,33 @@ export function initCatalogView({
       filterBar.append(btn);
     }
 
+    if (occasionBar) {
+      occasionBar.replaceChildren();
+      if (occasions.length === 0) {
+        occasionBar.hidden = true;
+      } else {
+        occasionBar.hidden = false;
+        const occOptions = [{ id: 'all', name: 'Todas las ocasiones' }, ...occasions];
+        for (const occ of occOptions) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'price-pill occasion-pill';
+          btn.dataset.occasionId = occ.id;
+          btn.textContent = occ.name;
+          btn.setAttribute('aria-pressed', String(occ.id === state.occasionId));
+          btn.addEventListener('click', () => {
+            state.occasionId = occ.id;
+            syncFilterButtons();
+            renderProducts();
+          });
+          occasionBar.append(btn);
+        }
+      }
+    }
+
     if (priceBar) {
       priceBar.replaceChildren();
-      for (const option of PRICE_OPTIONS) {
+      for (const option of priceRanges) {
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.className = 'price-pill';
@@ -149,12 +207,18 @@ export function initCatalogView({
     empty.className = 'empty-state card-enter';
 
     const title = document.createElement('h3');
-    title.textContent = 'No encontramos arreglos con esos filtros';
+    title.textContent = state.favoritesOnly
+      ? 'Aún no tienes arreglos guardados en favoritos'
+      : 'No encontramos arreglos con esos filtros';
 
     const message = document.createElement('p');
-    message.textContent = state.query.trim()
-      ? `No hay coincidencias para "${state.query.trim()}" con los filtros activos. Prueba otro término o muestra todo el catálogo.`
-      : 'No hay arreglos disponibles en esa combinación de categoría, destacados y precio.';
+    if (state.favoritesOnly) {
+      message.textContent = 'Toca el botón de estrella en cualquier arreglo para guardarlo aquí.';
+    } else if (state.query.trim()) {
+      message.textContent = `No hay coincidencias para "${state.query.trim()}" con los filtros activos. Prueba otro término o muestra todo el catálogo.`;
+    } else {
+      message.textContent = 'No hay arreglos disponibles en esa combinación de filtros.';
+    }
 
     const resetBtn = document.createElement('button');
     resetBtn.type = 'button';
@@ -185,12 +249,52 @@ export function initCatalogView({
       media.append(badge);
     }
 
+    if (favoritesStore) {
+      const isFav = favoritesStore.has(product.id);
+      const favBtn = document.createElement('button');
+      favBtn.type = 'button';
+      favBtn.className = 'fav-btn';
+      favBtn.setAttribute('aria-pressed', String(isFav));
+      favBtn.setAttribute(
+        'aria-label',
+        isFav ? 'Quitar de favoritos' : 'Guardar en favoritos'
+      );
+      favBtn.textContent = isFav ? '★' : '☆';
+      favBtn.addEventListener('click', (event) => {
+        event.stopPropagation();
+        const nextFav = favoritesStore.toggle(product.id);
+        syncFavoritesUI();
+        onNotify(
+          nextFav
+            ? `"${product.name}" guardado en favoritos.`
+            : `"${product.name}" quitado de favoritos.`
+        );
+        if (state.favoritesOnly) {
+          renderProducts();
+        }
+      });
+      media.append(favBtn);
+    }
+
     const body = document.createElement('div');
     body.className = 'product-body';
+
+    const metaRow = document.createElement('div');
+    metaRow.className = 'product-meta-row';
 
     const chip = document.createElement('span');
     chip.className = 'category-chip';
     chip.textContent = categoryMap.get(product.categoryId)?.name || 'Arreglo';
+    metaRow.append(chip);
+
+    if (product.availabilityLabel) {
+      const avail = document.createElement('span');
+      avail.className = product.stockStatus === 'made_to_order'
+        ? 'availability-chip availability-chip--order'
+        : 'availability-chip';
+      avail.textContent = product.availabilityLabel;
+      metaRow.append(avail);
+    }
 
     const title = document.createElement('h3');
     title.className = 'product-title';
@@ -220,6 +324,8 @@ export function initCatalogView({
     orderBtn.type = 'button';
     orderBtn.className = 'btn btn--whatsapp btn--compact';
     orderBtn.textContent = 'Pedir';
+    orderBtn.disabled = !canOrderWhatsApp;
+    orderBtn.setAttribute('aria-disabled', String(!canOrderWhatsApp));
     createMorphButton(orderBtn);
     orderBtn.addEventListener('click', () => {
       onRequestWhatsApp(buildProductWhatsAppPayload(catalog, product), orderBtn);
@@ -227,7 +333,7 @@ export function initCatalogView({
 
     actions.append(detailBtn, orderBtn);
     footer.append(price, actions);
-    body.append(chip, title, summary, footer);
+    body.append(metaRow, title, summary, footer);
     card.append(media, body);
     return card;
   }
@@ -240,7 +346,17 @@ export function initCatalogView({
   }
 
   function renderProducts() {
-    const filtered = filterProducts(catalog.products, state, catalog.categories);
+    const favoriteIds = favoritesStore ? favoritesStore.getAll() : [];
+    const filtered = filterProducts(
+      catalog.products,
+      {
+        ...state,
+        favoriteIds,
+        priceRanges,
+      },
+      catalog.categories,
+      occasions
+    );
     const total = catalog.products.length;
     counter.textContent = `Mostrando ${filtered.length} de ${total} arreglos`;
 
@@ -281,13 +397,23 @@ export function initCatalogView({
     });
   }
 
+  if (favoritesBtn) {
+    favoritesBtn.addEventListener('click', () => {
+      state.favoritesOnly = !state.favoritesOnly;
+      syncFavoritesUI();
+      renderProducts();
+    });
+  }
+
   updateClearVisibility();
   renderFeaturedToggle();
   renderFilters();
+  syncFavoritesUI();
   renderProducts();
 
   return {
     selectCategory,
     resetAllFilters,
+    syncFavoritesUI,
   };
 }

@@ -1,12 +1,17 @@
 /**
  * Controlador de modales accesibles (detalle de producto y vista previa segura de WhatsApp).
- * Incluye bloqueo de scroll, cierre con Escape/fondo, trampa de foco Tab y restauración de foco.
+ * Incluye bloqueo de scroll, cierre con Escape/fondo, trampa de foco Tab (incl. select/textarea),
+ * restauración de foco, favoritos, pedido rápido y productos relacionados.
  */
 
 import {
   buildProductWhatsAppPayload,
   formatPriceCOP,
+  getDeliveryModes,
+  getRelatedProducts,
+  isValidWhatsAppNumber,
 } from '../services/catalogService.js';
+import { setDocumentTitle } from '../services/seoService.js';
 import { createProductMedia } from './illustrations.js';
 import { playCircularReveal, runMorphButtonAction } from './microInteractions.js';
 
@@ -14,13 +19,38 @@ const FOCUSABLE_SELECTOR = [
   'a[href]',
   'button:not([disabled])',
   'input:not([disabled])',
+  'select:not([disabled])',
+  'textarea:not([disabled])',
   '[tabindex]:not([tabindex="-1"])',
 ].join(', ');
 
-export function initModals({ onModalToggle, onNotify }) {
+function getTodayIsoDate() {
+  const now = new Date();
+  const y = now.getFullYear();
+  const m = String(now.getMonth() + 1).padStart(2, '0');
+  const d = String(now.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
+export function initModals({
+  onModalToggle,
+  onNotify,
+  favoritesStore = null,
+  onFavoritesChange = () => {},
+}) {
   const productModal = document.getElementById('product-modal');
   const productClose = document.getElementById('product-modal-close');
   const modalWaBtn = document.getElementById('modal-wa-btn');
+  const modalFavBtn = document.getElementById('modal-fav-btn');
+  const modalQtyInput = document.getElementById('modal-qty');
+  const modalQtyMinus = document.getElementById('modal-qty-minus');
+  const modalQtyPlus = document.getElementById('modal-qty-plus');
+  const modalDeliverySelect = document.getElementById('modal-delivery-type');
+  const modalDateInput = document.getElementById('modal-delivery-date');
+  const modalSubtotalEl = document.getElementById('modal-subtotal');
+  const modalAvailabilityEl = document.getElementById('modal-availability');
+  const modalRelatedSection = document.getElementById('modal-related-section');
+  const modalRelatedGrid = document.getElementById('modal-related-grid');
 
   const waModal = document.getElementById('wa-modal');
   const waClose = document.getElementById('wa-modal-close');
@@ -31,6 +61,8 @@ export function initModals({ onModalToggle, onNotify }) {
   let productTrigger = null;
   let waTrigger = null;
   let currentWaUrl = '';
+  let waAllowed = true;
+  let activeQty = 1;
 
   function notifyModalState() {
     const isAnyOpen = !productModal.hidden || !waModal.hidden;
@@ -64,10 +96,98 @@ export function initModals({ onModalToggle, onNotify }) {
     }
   }
 
+  let activeFavoritesStore = favoritesStore;
+
+  function syncModalFavButton() {
+    if (!modalFavBtn || !activeProduct || !activeFavoritesStore) return;
+    const isFav = activeFavoritesStore.has(activeProduct.id);
+    modalFavBtn.setAttribute('aria-pressed', String(isFav));
+    modalFavBtn.textContent = isFav ? 'Guardado en favoritos' : 'Guardar en favoritos';
+  }
+
+  function setFavoritesStore(store) {
+    activeFavoritesStore = store || null;
+    syncModalFavButton();
+  }
+
+  function syncModalSubtotal() {
+    if (!modalQtyInput || !modalSubtotalEl || !activeProduct) return;
+    modalQtyInput.value = String(activeQty);
+    const subtotal = activeProduct.price * activeQty;
+    modalSubtotalEl.textContent = formatPriceCOP(subtotal);
+    if (modalQtyMinus) modalQtyMinus.disabled = activeQty <= 1;
+    if (modalQtyPlus) modalQtyPlus.disabled = activeQty >= 10;
+  }
+
+  function populateDeliveryModes(catalog) {
+    if (!modalDeliverySelect) return;
+    const modes = getDeliveryModes(catalog);
+    modalDeliverySelect.replaceChildren();
+    for (const mode of modes) {
+      const opt = document.createElement('option');
+      opt.value = mode.id;
+      opt.textContent = mode.label;
+      modalDeliverySelect.append(opt);
+    }
+  }
+
+  function renderRelatedProducts(catalog, product) {
+    if (!modalRelatedSection || !modalRelatedGrid) return;
+    const related = getRelatedProducts(catalog, product, 3);
+    modalRelatedGrid.replaceChildren();
+
+    if (related.length === 0) {
+      modalRelatedSection.hidden = true;
+      return;
+    }
+
+    for (const item of related) {
+      const card = document.createElement('button');
+      card.type = 'button';
+      card.className = 'related-card';
+
+      const media = document.createElement('span');
+      media.className = 'related-card-media';
+      media.append(createProductMedia(item));
+
+      const copy = document.createElement('span');
+      copy.className = 'related-card-copy';
+
+      const name = document.createElement('strong');
+      name.textContent = item.name;
+
+      const price = document.createElement('span');
+      price.className = 'tabular related-card-price';
+      price.textContent = formatPriceCOP(item.price);
+
+      copy.append(name, price);
+      card.append(media, copy);
+      card.addEventListener('click', () => {
+        openProductModal(catalog, item, productTrigger);
+      });
+      modalRelatedGrid.append(card);
+    }
+
+    modalRelatedSection.hidden = false;
+  }
+
+  function setWhatsAppAllowed(allowed) {
+    waAllowed = Boolean(allowed);
+    if (modalWaBtn) {
+      modalWaBtn.disabled = !waAllowed;
+      modalWaBtn.setAttribute('aria-disabled', String(!waAllowed));
+    }
+  }
+
   function openProductModal(catalog, product, triggerEl) {
     activeCatalog = catalog;
     activeProduct = product;
-    productTrigger = triggerEl || document.activeElement;
+    activeQty = 1;
+    if (triggerEl) {
+      productTrigger = triggerEl;
+    } else if (!productTrigger) {
+      productTrigger = document.activeElement;
+    }
 
     const categoryMap = new Map(catalog.categories.map((cat) => [cat.id, cat.name]));
     const branchMap = new Map(catalog.branches.map((branch) => [branch.id, branch.name]));
@@ -87,6 +207,10 @@ export function initModals({ onModalToggle, onNotify }) {
       .map((id) => branchMap.get(id) || id)
       .join(' · ');
 
+    if (modalAvailabilityEl) {
+      modalAvailabilityEl.textContent = product.availabilityLabel || 'Disponible';
+    }
+
     const includesList = document.getElementById('modal-includes');
     includesList.replaceChildren();
     for (const item of product.includes) {
@@ -95,8 +219,24 @@ export function initModals({ onModalToggle, onNotify }) {
       includesList.append(li);
     }
 
+    populateDeliveryModes(catalog);
+    if (modalDateInput) {
+      modalDateInput.min = getTodayIsoDate();
+      modalDateInput.value = '';
+    }
+    syncModalSubtotal();
+    syncModalFavButton();
+    renderRelatedProducts(catalog, product);
+
+    const hasValidPhone = isValidWhatsAppNumber(catalog.brand?.whatsappNumber) && waAllowed;
+    if (modalWaBtn) {
+      modalWaBtn.disabled = !hasValidPhone;
+      modalWaBtn.setAttribute('aria-disabled', String(!hasValidPhone));
+    }
+
     productModal.hidden = false;
     notifyModalState();
+    setDocumentTitle(product.name, catalog.brand?.brandName);
     playCircularReveal(productModal.querySelector('.modal-dialog'), 50, 50);
     productClose.focus();
   }
@@ -104,11 +244,14 @@ export function initModals({ onModalToggle, onNotify }) {
   function closeProductModal() {
     if (productModal.hidden) return;
     productModal.hidden = true;
+    const brandName = activeCatalog?.brand?.brandName;
     activeProduct = null;
     notifyModalState();
+    setDocumentTitle('', brandName);
     if (productTrigger && typeof productTrigger.focus === 'function') {
       productTrigger.focus();
     }
+    productTrigger = null;
   }
 
   function openWaPreview(payload, triggerEl) {
@@ -135,10 +278,21 @@ export function initModals({ onModalToggle, onNotify }) {
   }
 
   function triggerWhatsAppAction(payload, triggerEl, isMockData, { liveTest = false } = {}) {
+    if (!waAllowed) {
+      onNotify('WhatsApp está deshabilitado en este entorno hasta completar la configuración comercial.');
+      return;
+    }
+
+    if (!payload || !isValidWhatsAppNumber(payload.number)) {
+      onNotify('Número de WhatsApp comercial no configurado o inválido.');
+      return;
+    }
+
     document.body.dataset.lastWaUrl = payload.url;
+    const shouldOpenReal = !isMockData || liveTest;
 
     const execute = () => {
-      if (!isMockData || liveTest) {
+      if (shouldOpenReal) {
         onNotify('Abriendo WhatsApp...');
         const opened = window.open(payload.url, '_blank', 'noopener,noreferrer');
         if (!opened) {
@@ -149,7 +303,44 @@ export function initModals({ onModalToggle, onNotify }) {
       openWaPreview(payload, triggerEl);
     };
 
-    runMorphButtonAction(triggerEl, execute, { loadingMs: 320, successMs: 380 });
+    // En redirección real se ejecuta síncronamente dentro del click para no perder el user gesture en Safari/iOS.
+    runMorphButtonAction(triggerEl, execute, {
+      loadingMs: 320,
+      successMs: 380,
+      immediateAction: shouldOpenReal,
+    });
+  }
+
+  if (modalQtyMinus) {
+    modalQtyMinus.addEventListener('click', () => {
+      if (activeQty > 1) {
+        activeQty -= 1;
+        syncModalSubtotal();
+      }
+    });
+  }
+
+  if (modalQtyPlus) {
+    modalQtyPlus.addEventListener('click', () => {
+      if (activeQty < 10) {
+        activeQty += 1;
+        syncModalSubtotal();
+      }
+    });
+  }
+
+  if (modalFavBtn) {
+    modalFavBtn.addEventListener('click', () => {
+      if (!activeProduct || !activeFavoritesStore) return;
+      const isFav = activeFavoritesStore.toggle(activeProduct.id);
+      syncModalFavButton();
+      onFavoritesChange();
+      onNotify(
+        isFav
+          ? `"${activeProduct.name}" guardado en favoritos.`
+          : `"${activeProduct.name}" quitado de favoritos.`
+      );
+    });
   }
 
   productClose.addEventListener('click', closeProductModal);
@@ -159,8 +350,15 @@ export function initModals({ onModalToggle, onNotify }) {
 
   modalWaBtn.addEventListener('click', () => {
     if (!activeCatalog || !activeProduct) return;
+    const deliveryType = modalDeliverySelect ? modalDeliverySelect.value : '';
+    const deliveryDate = modalDateInput ? modalDateInput.value : '';
+    const payload = buildProductWhatsAppPayload(activeCatalog, activeProduct, {
+      quantity: activeQty,
+      deliveryType,
+      deliveryDate,
+    });
     triggerWhatsAppAction(
-      buildProductWhatsAppPayload(activeCatalog, activeProduct),
+      payload,
       modalWaBtn,
       activeCatalog.isMockData === true,
       { liveTest: activeCatalog.brand?.whatsappLiveTest === true }
@@ -196,6 +394,8 @@ export function initModals({ onModalToggle, onNotify }) {
   return {
     openProductModal,
     triggerWhatsAppAction,
+    setWhatsAppAllowed,
+    setFavoritesStore,
     isAnyOpen: () => !productModal.hidden || !waModal.hidden,
   };
 }

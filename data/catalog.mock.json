@@ -1,6 +1,11 @@
 {
-  "schemaVersion": "1.0.0",
+  "schemaVersion": "2.0.0",
   "tenantId": "jg-flores-demo",
+  "businessId": "neg-jg-flores",
+  "environment": "pilot",
+  "siteUrl": "https://cristian-david-ch.github.io/jg-flores-web/",
+  "generatedAt": "2026-12-28T05:00:00Z",
+  "source": "static-pilot",
   "isMockData": true,
   "currency": "COP",
   "locale": "es-CO",
@@ -14,6 +19,38 @@
     "whatsappLiveTest": true,
     "whatsappGeneralMessage": "Hola J&G Flores, me gustaría recibir asesoría sobre sus arreglos florales."
   },
+  "catalogConfig": {
+    "priceRanges": [
+      { "id": "all", "label": "Todos los precios", "min": null, "max": null },
+      { "id": "under-200", "label": "Hasta $200.000", "min": null, "max": 200000 },
+      { "id": "200-300", "label": "$200.000 – $300.000", "min": 200001, "max": 300000 },
+      { "id": "over-300", "label": "Más de $300.000", "min": 300001, "max": null }
+    ],
+    "deliveryModes": [
+      {
+        "id": "domicilio",
+        "label": "Domicilio",
+        "note": "Costo según zona (confirmado por WhatsApp)"
+      },
+      {
+        "id": "recoger",
+        "label": "Recoger en sede",
+        "note": "Sin costo de domicilio"
+      }
+    ],
+    "allowCustomStems": true,
+    "minStemsPerFlower": 4,
+    "maxTotalStems": 60
+  },
+  "occasions": [
+    { "id": "occ-cumpleanos", "slug": "cumpleanos", "name": "Cumpleaños", "displayOrder": 1, "active": true },
+    { "id": "occ-aniversario", "slug": "aniversarios", "name": "Aniversarios", "displayOrder": 2, "active": true },
+    { "id": "occ-amor", "slug": "amor-y-amistad", "name": "Amor y amistad", "displayOrder": 3, "active": true },
+    { "id": "occ-celebraciones", "slug": "celebraciones", "name": "Celebraciones", "displayOrder": 4, "active": true },
+    { "id": "occ-condolencias", "slug": "condolencias", "name": "Condolencias", "displayOrder": 5, "active": true },
+    { "id": "occ-agradecimientos", "slug": "agradecimientos", "name": "Agradecimientos", "displayOrder": 6, "active": true },
+    { "id": "occ-fechas-especiales", "slug": "fechas-especiales", "name": "Fechas especiales", "displayOrder": 7, "active": true }
+  ],
   "categories": [
     {
       "id": "cat-ramos",
@@ -99,6 +136,9 @@
       "dimensions": "Aprox. 55 cm de alto × 35 cm de ancho (referencia)",
       "featured": true,
       "available": true,
+      "availabilityLabel": "Disponible hoy",
+      "stockStatus": "in_stock",
+      "occasionIds": ["occ-aniversario", "occ-amor", "occ-fechas-especiales"],
       "branchIds": ["suc-norte", "suc-centro"],
       "illustrationType": "bouquet",
       "image": {
@@ -129,6 +169,9 @@
       "dimensions": "Aprox. 28 cm de diámetro × 32 cm de alto (referencia)",
       "featured": true,
       "available": true,
+      "availabilityLabel": "Disponible hoy",
+      "stockStatus": "in_stock",
+      "occasionIds": ["occ-cumpleanos", "occ-aniversario", "occ-celebraciones", "occ-fechas-especiales"],
       "branchIds": ["suc-norte", "suc-centro"],
       "illustrationType": "hatbox",
       "image": {
@@ -159,6 +202,9 @@
       "dimensions": "Aprox. 48 cm de alto × 28 cm de ancho (referencia)",
       "featured": false,
       "available": true,
+      "availabilityLabel": "Disponible hoy",
+      "stockStatus": "in_stock",
+      "occasionIds": ["occ-cumpleanos", "occ-amor", "occ-agradecimientos"],
       "branchIds": ["suc-centro"],
       "illustrationType": "roses",
       "image": {
@@ -189,6 +235,9 @@
       "dimensions": "Aprox. 45 cm de alto × 40 cm de diámetro (referencia)",
       "featured": true,
       "available": true,
+      "availabilityLabel": "Bajo pedido (24h)",
+      "stockStatus": "made_to_order",
+      "occasionIds": ["occ-aniversario", "occ-celebraciones", "occ-fechas-especiales"],
       "branchIds": ["suc-norte"],
       "illustrationType": "centerpiece",
       "image": {
@@ -219,6 +268,9 @@
       "dimensions": "Aprox. 60 cm de alto × 24 cm de ancho (referencia)",
       "featured": false,
       "available": true,
+      "availabilityLabel": "Disponible hoy",
+      "stockStatus": "in_stock",
+      "occasionIds": ["occ-cumpleanos", "occ-condolencias", "occ-agradecimientos", "occ-celebraciones"],
       "branchIds": ["suc-norte", "suc-centro"],
       "illustrationType": "orchid",
       "image": {
@@ -249,6 +301,9 @@
       "dimensions": "Aprox. 38 cm de alto × 65 cm de ancho (referencia)",
       "featured": false,
       "available": true,
+      "availabilityLabel": "Bajo pedido (24h)",
+      "stockStatus": "made_to_order",
+      "occasionIds": ["occ-celebraciones", "occ-condolencias", "occ-agradecimientos"],
       "branchIds": ["suc-norte", "suc-centro"],
       "illustrationType": "corporate",
       "image": {
@@ -587,5 +642,56 @@
         "description": "El follaje bajo el agua se descompone en pocas horas, genera bacterias y obstruye los tallos impidiendo que beban."
       }
     ]
-  }
+  },
+  "commercialPolicies": [
+    {
+      "id": "pol-entregas",
+      "title": "Entregas y franjas horarias",
+      "description": "Coordinamos entregas a domicilio y recogida en sede según disponibilidad del día. El valor del domicilio depende de la zona y se confirma por WhatsApp (política de referencia)."
+    },
+    {
+      "id": "pol-pedidos",
+      "title": "Horarios de corte y pedidos",
+      "description": "Los arreglos marcados como \"Disponible hoy\" pueden solicitarse para entrega en el día dentro del horario de cada sede; los diseños \"Bajo pedido (24h)\" requieren programación previa (referencia)."
+    },
+    {
+      "id": "pol-sustitucion",
+      "title": "Flor de temporada",
+      "description": "Al trabajar con flor fresca natural, el tono exacto o una variedad escasa puede ajustarse por una equivalente de igual o mayor valor previa notificación al cliente (referencia)."
+    },
+    {
+      "id": "pol-cambios",
+      "title": "Cambios y cancelaciones",
+      "description": "Las modificaciones de dedicatoria, dirección o fecha se gestionan directamente por WhatsApp antes de iniciar la elaboración en taller (política de referencia por confirmar)."
+    }
+  ],
+  "faqs": [
+    {
+      "id": "faq-01",
+      "question": "¿Cómo confirmo el precio final y el domicilio de mi pedido?",
+      "answer": "Al tocar cualquier botón de WhatsApp o generar una cotización en \"Armar mi ramo\", se envía tu resumen completo. Nuestro equipo confirma disponibilidad, valor exacto del domicilio según zona y método de pago (referencia)."
+    },
+    {
+      "id": "faq-02",
+      "question": "¿Con cuánta anticipación debo encargar un ramo personalizado?",
+      "answer": "Para arreglos estándar recomendamos escribir con al menos unas horas de anticipación; para ramos personalizados de gran formato, cajas especiales o fechas pico (Día de la Madre, Amor y Amistad), sugerimos reservar con 24 a 48 horas (referencia)."
+    },
+    {
+      "id": "faq-03",
+      "question": "¿La tarjeta dedicatoria tiene costo adicional?",
+      "answer": "No. La tarjeta con tu mensaje personalizado está incluida sin costo en todos los arreglos del catálogo y en el configurador \"Armar mi ramo\" (referencia)."
+    },
+    {
+      "id": "faq-04",
+      "question": "¿Puedo recoger mi pedido directamente en una sucursal?",
+      "answer": "Sí. Tanto en el detalle de cada producto como en \"Armar mi ramo\" puedes elegir la modalidad \"Recoger en sede\" sin costo de domicilio e indicar tu fecha preferida (referencia)."
+    },
+    {
+      "id": "faq-05",
+      "question": "¿Atienden pedidos corporativos o por volumen?",
+      "answer": "Sí. Contamos con líneas sobrias para recepciones, salas de juntas y regalos empresariales. Escríbenos por WhatsApp indicando cantidad, fecha y sede de entrega para enviarte una propuesta formal (referencia)."
+    }
+  ],
+  "testimonials": [],
+  "gallery": []
 }

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="es" data-theme="obsidian-gold">
+<html lang="es" data-theme="obsidian-gold" data-app-env="pilot" data-catalog-url="./data/catalog.mock.json">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -7,12 +7,15 @@
   <meta name="description" content="Catálogo digital de J&amp;G Flores: ramos de autor, cajas de lujo, ocasiones especiales y arreglos corporativos con atención directa por WhatsApp." />
   <!-- Piloto con datos de prueba (isMockData: true): retirar noindex al publicar datos reales (web-v1.0.0) -->
   <meta name="robots" content="noindex, nofollow" />
+  <link rel="canonical" href="https://cristian-david-ch.github.io/jg-flores-web/" />
+  <meta property="og:site_name" content="J&amp;G Flores" />
   <meta property="og:title" content="J&amp;G Flores — Arreglos Florales de Autor" />
-  <meta property="og:description" content="Explora nuestro catálogo y realiza tu consulta directamente por WhatsApp." />
+  <meta property="og:description" content="Explora nuestro catálogo, arma tu ramo en línea y realiza tu consulta directamente por WhatsApp." />
   <meta property="og:type" content="website" />
   <meta property="og:locale" content="es_CO" />
   <meta property="og:url" content="https://cristian-david-ch.github.io/jg-flores-web/" />
-  <meta name="twitter:card" content="summary" />
+  <meta property="og:image" content="https://images.pexels.com/photos/30767993/pexels-photo-30767993.jpeg?auto=compress&cs=tinysrgb&w=960&h=720&fit=crop" />
+  <meta name="twitter:card" content="summary_large_image" />
   <meta name="theme-color" content="#141312" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='32' fill='%230B0A09' stroke='%23DFBE6F' stroke-width='3'/%3E%3Ctext x='32' y='40' text-anchor='middle' fill='%23DFBE6F' font-family='Georgia,serif' font-size='22' font-weight='600'%3EJ%26amp%3BG%3C/text%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -65,6 +68,7 @@
         <a href="#armar-ramo" data-nav-link="armar-ramo">Armar mi ramo</a>
         <a href="#cuidar-flores" data-nav-link="cuidar-flores">Cómo cuidar mis flores</a>
         <a href="#nosotros" data-nav-link="nosotros">Nosotros</a>
+        <a href="#politicas-faq" data-nav-link="politicas-faq">Entregas y FAQ</a>
         <a href="#sucursales" data-nav-link="sucursales">Sucursales</a>
         <a href="#contacto" data-nav-link="contacto">Contacto</a>
         <button type="button" class="btn btn--whatsapp btn--compact" id="mobile-wa-btn">
@@ -74,8 +78,8 @@
     </div>
   </header>
 
-  <main id="contenido-principal">
-    <div class="container" id="catalog-error" hidden></div>
+  <main id="contenido-principal" aria-busy="true">
+    <div class="container" id="catalog-error" role="alert" hidden></div>
 
     <!-- 1. Portada editorial + Hero Slider interactivo -->
     <section class="hero" id="inicio">
@@ -83,7 +87,7 @@
         <div>
           <h1 class="hero-title" id="hero-title">J&amp;G Flores</h1>
           <p class="hero-lead" id="hero-tagline">
-            Cargando información de la floristería...
+            Preparando catálogo y disponibilidad...
           </p>
           <div class="hero-actions">
             <a class="btn btn--primary" href="#catalogo">Explorar catálogo</a>
@@ -95,7 +99,9 @@
         </div>
 
         <div class="hero-slider" id="hero-slider" role="region" aria-roledescription="carrusel" aria-label="Arreglos destacados" data-paused="false">
-          <div class="hero-slides" id="hero-slides"></div>
+          <div class="hero-slides" id="hero-slides">
+            <div class="loading-skeleton loading-skeleton--card" aria-hidden="true"></div>
+          </div>
           <div class="slider-controls">
             <div class="slider-dots" id="slider-dots" role="tablist" aria-label="Seleccionar arreglo destacado"></div>
             <div class="slider-btn-group">
@@ -114,13 +120,13 @@
         <div class="marquee-group">
           <span class="marquee-item"><span class="marquee-dot" aria-hidden="true"></span>Arreglos florales de autor</span>
           <span class="marquee-item"><span class="marquee-dot" aria-hidden="true"></span>Atención directa por WhatsApp</span>
-          <span class="marquee-item"><span class="marquee-dot" aria-hidden="true"></span>Cobertura desde 2 sucursales</span>
+          <span class="marquee-item"><span class="marquee-dot" aria-hidden="true"></span><span id="marquee-branches-primary">Cobertura por sucursales</span></span>
           <span class="marquee-item"><span class="marquee-dot" aria-hidden="true"></span>Diseños personalizados para cada ocasión</span>
         </div>
         <div class="marquee-group" aria-hidden="true">
           <span class="marquee-item"><span class="marquee-dot"></span>Arreglos florales de autor</span>
           <span class="marquee-item"><span class="marquee-dot"></span>Atención directa por WhatsApp</span>
-          <span class="marquee-item"><span class="marquee-dot"></span>Cobertura desde 2 sucursales</span>
+          <span class="marquee-item"><span class="marquee-dot"></span><span id="marquee-branches-clone">Cobertura por sucursales</span></span>
           <span class="marquee-item"><span class="marquee-dot"></span>Diseños personalizados para cada ocasión</span>
         </div>
       </div>
@@ -144,18 +150,18 @@
       </div>
     </section>
 
-    <!-- 3. Catálogo con buscador rápido, ordenamiento y filtros deslizables -->
+    <!-- 3. Catálogo con buscador rápido, ordenamiento y filtros administrables -->
     <section class="section reveal-on-scroll" id="catalogo">
       <div class="container">
         <div class="section-header">
           <div>
             <h2 class="section-title">Catálogo</h2>
             <p class="section-desc">
-              Busca por nombre o estilo, filtra por categoría o rango de precio y pide directamente por WhatsApp.
+              Busca por nombre, ocasión o SKU; filtra por categoría, presupuesto o favoritos y pide directamente por WhatsApp.
             </p>
           </div>
           <p class="catalog-counter tabular" id="catalog-counter" aria-live="polite">
-            Cargando catálogo...
+            Sincronizando catálogo...
           </p>
         </div>
 
@@ -183,6 +189,9 @@
             </div>
 
             <div class="toolbar-controls">
+              <button type="button" class="price-pill favorites-filter-btn" id="catalog-favorites-btn" aria-pressed="false">
+                Favoritos (0)
+              </button>
               <div id="catalog-featured-toggle"></div>
               <div class="sort-field">
                 <label class="sort-label" for="catalog-sort">Ordenar</label>
@@ -197,10 +206,15 @@
           </div>
 
           <div class="filter-bar" id="filter-bar" role="group" aria-label="Filtrar por categoría"></div>
+          <div class="price-filter-bar occasion-filter-bar" id="occasion-filter-bar" role="group" aria-label="Filtrar por ocasión"></div>
           <div class="price-filter-bar" id="price-filter-bar" role="group" aria-label="Filtrar por rango de precio"></div>
         </div>
 
-        <div class="catalog-grid" id="catalog-grid"></div>
+        <div class="catalog-grid" id="catalog-grid">
+          <div class="loading-skeleton loading-skeleton--card" aria-hidden="true"></div>
+          <div class="loading-skeleton loading-skeleton--card" aria-hidden="true"></div>
+          <div class="loading-skeleton loading-skeleton--card" aria-hidden="true"></div>
+        </div>
       </div>
     </section>
 
@@ -211,12 +225,17 @@
           <div>
             <h2 class="section-title">Armar mi ramo</h2>
             <p class="section-desc">
-              Elige tamaño, flores, follaje, presentación y complementos para generar una cotización estimada en COP al instante.
+              Elige tamaño, flores, cantidades de tallos, follaje, presentación, entrega y complementos para generar tu cotización estimada en COP.
             </p>
           </div>
           <button type="button" class="btn btn--secondary btn--compact" id="builder-reset-btn">
             Reiniciar selección
           </button>
+        </div>
+
+        <div class="builder-progress-bar" id="builder-progress-bar" aria-live="polite">
+          <span class="tabular" id="builder-progress-text">Preparando opciones del configurador...</span>
+          <a class="btn btn--secondary btn--compact" href="#builder-summary-panel">Ver resumen</a>
         </div>
 
         <div class="builder-layout">
@@ -233,17 +252,18 @@
               <div class="builder-step-head">
                 <span class="builder-step-num tabular">2</span>
                 <div>
-                  <h3>Flores principales</h3>
+                  <h3>Flores principales y cantidades</h3>
                   <p class="builder-step-hint" id="builder-flower-hint">Puedes combinar hasta 2 flores.</p>
                 </div>
               </div>
               <div class="options-grid options-grid--flowers" id="builder-flowers" role="group" aria-label="Seleccionar flores principales"></div>
+              <div class="stem-controls" id="builder-stem-controls" aria-label="Ajustar tallos por flor"></div>
             </div>
 
             <div class="rates-card" aria-label="Comparador de tarifas por flor">
               <div class="rates-card-head">
                 <h4>Comparador de tarifas por flor</h4>
-                <p>Toca los encabezados para reordenar las filas suavemente y comparar el costo por tallo.</p>
+                <p>Toca los encabezados para reordenar las filas suavemente; la estimación se actualiza según tus tallos.</p>
               </div>
               <table class="rates-table" id="flower-rates-table">
                 <thead>
@@ -258,7 +278,7 @@
                         Precio / tallo ↑
                       </button>
                     </th>
-                    <th scope="col">Est. 18 tallos</th>
+                    <th scope="col" id="rates-est-header">Est. 18 tallos</th>
                   </tr>
                 </thead>
                 <tbody id="flower-rates-body"></tbody>
@@ -284,14 +304,28 @@
             <div class="builder-step">
               <div class="builder-step-head">
                 <span class="builder-step-num tabular">5</span>
-                <h3>Extras y dedicatoria</h3>
+                <h3>Extras, entrega y dedicatoria</h3>
               </div>
               <div class="extras-list" id="builder-extras" role="group" aria-label="Seleccionar extras opcionales"></div>
 
               <div class="builder-fields">
-                <div class="field-group">
-                  <label class="field-label" for="builder-occasion">Ocasión</label>
-                  <select id="builder-occasion" class="builder-select"></select>
+                <div class="builder-fields-grid">
+                  <div class="field-group">
+                    <label class="field-label" for="builder-occasion">Ocasión</label>
+                    <select id="builder-occasion" class="builder-select"></select>
+                  </div>
+                  <div class="field-group">
+                    <label class="field-label" for="builder-delivery-type">Modalidad de entrega</label>
+                    <select id="builder-delivery-type" class="builder-select"></select>
+                  </div>
+                  <div class="field-group" id="builder-branch-field">
+                    <label class="field-label" for="builder-branch">Sucursal preferida</label>
+                    <select id="builder-branch" class="builder-select"></select>
+                  </div>
+                  <div class="field-group">
+                    <label class="field-label" for="builder-delivery-date">Fecha solicitada (opcional)</label>
+                    <input type="date" id="builder-delivery-date" class="builder-select" />
+                  </div>
                 </div>
                 <div class="field-group">
                   <div class="field-label-row">
@@ -310,19 +344,21 @@
             </div>
           </div>
 
-          <aside class="builder-summary" aria-label="Resumen de tu ramo personalizado">
+          <aside class="builder-summary" id="builder-summary-panel" aria-label="Resumen de tu ramo personalizado">
             <div class="summary-preview" id="builder-preview-media"></div>
-            <p class="summary-subtitle" id="builder-preview-subtitle">Cargando configuración...</p>
+            <p class="summary-subtitle" id="builder-preview-subtitle">Resumen disponible al cargar tarifas.</p>
+
+            <p class="builder-validation-error" id="builder-validation-error" role="alert" hidden></p>
 
             <ul class="breakdown-list" id="builder-breakdown" aria-label="Desglose de precios"></ul>
 
             <div class="summary-total-row">
               <span>Total estimado</span>
-              <strong class="summary-total tabular" id="builder-total" aria-live="polite">$ 0 COP</strong>
+              <strong class="summary-total tabular" id="builder-total" aria-live="polite">—</strong>
             </div>
 
             <p class="summary-note">
-              Precios de referencia en COP sujetos a disponibilidad de flor de temporada.
+              Precios de referencia en COP sujetos a disponibilidad de flor de temporada. El domicilio (si aplica) se confirma por WhatsApp.
             </p>
 
             <div class="summary-actions">
@@ -414,6 +450,33 @@
       </div>
     </section>
 
+    <!-- 6b. Confianza comercial: políticas y preguntas frecuentes -->
+    <section class="section reveal-on-scroll" id="politicas-faq">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title">Entregas, políticas y preguntas frecuentes</h2>
+            <p class="section-desc">
+              Información clave sobre tiempos, flor de temporada, recogida en sede y confirmación de pedidos.
+            </p>
+          </div>
+        </div>
+
+        <p class="policies-note" id="policies-note" hidden></p>
+        <div class="policies-grid" id="policies-grid"></div>
+
+        <div class="faq-block">
+          <h3>Preguntas frecuentes</h3>
+          <div class="faq-list" id="faq-list"></div>
+        </div>
+
+        <div class="real-trust-block" id="real-trust-block" hidden>
+          <div class="policies-grid" id="testimonials-grid" hidden></div>
+          <div class="gallery-grid" id="gallery-grid" hidden></div>
+        </div>
+      </div>
+    </section>
+
     <!-- 7. Sucursales y cobertura -->
     <section class="section reveal-on-scroll" id="sucursales">
       <div class="container">
@@ -456,6 +519,7 @@
         <a href="#armar-ramo">Armar mi ramo</a>
         <a href="#cuidar-flores">Cómo cuidar mis flores</a>
         <a href="#nosotros">Nosotros</a>
+        <a href="#politicas-faq">Entregas y FAQ</a>
         <a href="#sucursales">Sucursales</a>
         <a href="#contacto">Contacto</a>
       </div>
@@ -486,7 +550,8 @@
       <div class="modal-media" id="modal-media"></div>
       <p class="modal-description" id="modal-description"></p>
       <div class="modal-meta">
-        <div><strong>Precio:</strong> <span class="tabular" id="modal-price"></span></div>
+        <div><strong>Precio unitario:</strong> <span class="tabular" id="modal-price"></span></div>
+        <div><strong>Disponibilidad:</strong> <span id="modal-availability"></span></div>
         <div><strong>Dimensiones:</strong> <span id="modal-dimensions"></span></div>
         <div><strong>Referencia SKU:</strong> <span id="modal-sku"></span></div>
         <div><strong>Disponible en:</strong> <span id="modal-branches"></span></div>
@@ -495,10 +560,44 @@
         <h3 class="modal-subtitle">Incluye</h3>
         <ul class="modal-list" id="modal-includes"></ul>
       </div>
-      <div class="modal-actions">
+
+      <div class="modal-order-box" aria-label="Opciones rápidas de pedido">
+        <div class="modal-order-row">
+          <div class="field-group">
+            <label class="field-label" for="modal-qty">Cantidad</label>
+            <div class="qty-stepper">
+              <button type="button" class="qty-btn" id="modal-qty-minus" aria-label="Disminuir cantidad">−</button>
+              <input type="text" id="modal-qty" class="qty-input tabular" value="1" readonly aria-label="Cantidad seleccionada" />
+              <button type="button" class="qty-btn" id="modal-qty-plus" aria-label="Aumentar cantidad">+</button>
+            </div>
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="modal-delivery-type">Entrega</label>
+            <select id="modal-delivery-type" class="builder-select"></select>
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="modal-delivery-date">Fecha deseada</label>
+            <input type="date" id="modal-delivery-date" class="builder-select" />
+          </div>
+        </div>
+        <div class="modal-subtotal-row">
+          <span>Subtotal estimado</span>
+          <strong class="tabular" id="modal-subtotal">—</strong>
+        </div>
+      </div>
+
+      <div class="modal-actions modal-actions--split">
         <button type="button" class="btn btn--whatsapp" id="modal-wa-btn">
-          Consultar este arreglo por WhatsApp
+          Pedir por WhatsApp
         </button>
+        <button type="button" class="btn btn--secondary" id="modal-fav-btn" aria-pressed="false">
+          Guardar en favoritos
+        </button>
+      </div>
+
+      <div class="modal-related-section" id="modal-related-section" hidden>
+        <h3 class="modal-subtitle">También te puede gustar</h3>
+        <div class="related-grid" id="modal-related-grid"></div>
       </div>
     </div>
   </div>

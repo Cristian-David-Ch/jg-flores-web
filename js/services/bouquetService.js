@@ -3,14 +3,29 @@
  * Sin dependencias del DOM para facilitar pruebas unitarias en Node.js.
  */
 
-import { buildWhatsAppUrl, formatPriceCOP } from './catalogService.js';
+import { buildWhatsAppUrl, formatDeliveryDetails, formatPriceCOP } from './catalogService.js';
 
 const MAX_DEDICATION_LENGTH = 180;
+const DEFAULT_MAX_TOTAL_STEMS = 60;
+
+function isValidIsoDate(rawDate) {
+  if (typeof rawDate !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(rawDate.trim())) {
+    return false;
+  }
+  const [y, m, d] = rawDate.trim().split('-').map(Number);
+  const parsed = new Date(Date.UTC(y, m - 1, d));
+  return (
+    parsed.getUTCFullYear() === y &&
+    parsed.getUTCMonth() === m - 1 &&
+    parsed.getUTCDate() === d
+  );
+}
 
 /**
  * Calcula el desglose y total exacto en COP de un ramo personalizado.
+ * Bloquea explícitamente tarifas inválidas o cotizaciones <= $ 0 COP.
  */
-export function calculateBouquetQuote(config, selection = {}) {
+export function calculateBouquetQuote(config, selection = {}, options = {}) {
   if (!config || typeof config !== 'object') {
     throw new Error('La configuración de "Armar mi ramo" no está disponible.');
   }
@@ -18,10 +33,22 @@ export function calculateBouquetQuote(config, selection = {}) {
   const maxFlowers = Number.isInteger(config.maxFlowers) && config.maxFlowers > 0
     ? config.maxFlowers
     : 2;
+  const minStemsPerFlower = Number.isInteger(options.minStemsPerFlower) && options.minStemsPerFlower > 0
+    ? options.minStemsPerFlower
+    : 1;
+  const maxTotalStems = Number.isInteger(options.maxTotalStems) && options.maxTotalStems > 0
+    ? options.maxTotalStems
+    : DEFAULT_MAX_TOTAL_STEMS;
 
   const size = (config.sizes || []).find((item) => item.id === selection.sizeId);
   if (!size) {
     throw new Error(`Tamaño de ramo no válido: "${selection.sizeId ?? ''}"`);
+  }
+  if (!Number.isInteger(size.stems) || size.stems <= 0) {
+    throw new Error(`Cantidad de tallos inválida para el tamaño "${size.name}".`);
+  }
+  if (!Number.isFinite(size.laborPrice) || size.laborPrice < 0) {
+    throw new Error(`Tarifa de armado inválida para el tamaño "${size.name}".`);
   }
 
   const requestedFlowerIds = Array.isArray(selection.flowerIds)
@@ -41,6 +68,9 @@ export function calculateBouquetQuote(config, selection = {}) {
     if (!found) {
       throw new Error(`Flor no válida: "${id}"`);
     }
+    if (!Number.isFinite(found.pricePerStem) || found.pricePerStem <= 0) {
+      throw new Error(`Tarifa por tallo inválida para "${found.name}".`);
+    }
     return found;
   });
 
@@ -48,10 +78,16 @@ export function calculateBouquetQuote(config, selection = {}) {
   if (!foliage) {
     throw new Error(`Follaje no válido: "${selection.foliageId ?? ''}"`);
   }
+  if (!Number.isFinite(foliage.price) || foliage.price < 0) {
+    throw new Error(`Tarifa de follaje inválida para "${foliage.name}".`);
+  }
 
   const wrapping = (config.wrappings || []).find((item) => item.id === selection.wrappingId);
   if (!wrapping) {
     throw new Error(`Empaque no válido: "${selection.wrappingId ?? ''}"`);
+  }
+  if (!Number.isFinite(wrapping.price) || wrapping.price < 0) {
+    throw new Error(`Tarifa de empaque inválida para "${wrapping.name}".`);
   }
 
   const requestedExtraIds = Array.isArray(selection.extraIds)
@@ -63,17 +99,33 @@ export function calculateBouquetQuote(config, selection = {}) {
     if (!found) {
       throw new Error(`Extra no válido: "${id}"`);
     }
+    if (!Number.isFinite(found.price) || found.price < 0) {
+      throw new Error(`Tarifa de extra inválida para "${found.name}".`);
+    }
     return found;
   });
 
-  // Reparto de tallos: 1 flor recibe el 100%; 2 flores reparten mitad (ceil / floor)
-  const stems = Number(size.stems);
+  // Reparto de tallos: cantidades personalizadas o reparto automático del tamaño
+  const hasCustomQty = selection.stemQuantities && typeof selection.stemQuantities === 'object';
+  const baseStems = Number(size.stems);
   const flowerBreakdown = flowers.map((flower, index) => {
-    const count = flowers.length === 1
-      ? stems
-      : index === 0
-        ? Math.ceil(stems / 2)
-        : stems - Math.ceil(stems / 2);
+    let count;
+    if (hasCustomQty && Object.prototype.hasOwnProperty.call(selection.stemQuantities, flower.id)) {
+      const requested = selection.stemQuantities[flower.id];
+      if (!Number.isInteger(requested) || requested < minStemsPerFlower) {
+        throw new Error(
+          `Cantidad inválida para "${flower.name}" (mínimo ${minStemsPerFlower} tallos).`
+        );
+      }
+      count = requested;
+    } else {
+      count = flowers.length === 1
+        ? baseStems
+        : index === 0
+          ? Math.ceil(baseStems / 2)
+          : baseStems - Math.ceil(baseStems / 2);
+    }
+
     const subtotal = count * flower.pricePerStem;
     return {
       ...flower,
@@ -82,17 +134,40 @@ export function calculateBouquetQuote(config, selection = {}) {
     };
   });
 
+  const totalStems = flowerBreakdown.reduce((sum, item) => sum + item.stems, 0);
+  if (totalStems <= 0 || totalStems > maxTotalStems) {
+    throw new Error(`El total de tallos debe estar entre 1 y ${maxTotalStems}.`);
+  }
+
   const flowersSubtotal = flowerBreakdown.reduce((sum, item) => sum + item.subtotal, 0);
-  const foliagePrice = Number(foliage.price) || 0;
-  const wrappingPrice = Number(wrapping.price) || 0;
-  const laborPrice = Number(size.laborPrice) || 0;
-  const extrasSubtotal = extras.reduce((sum, item) => sum + (Number(item.price) || 0), 0);
+  const foliagePrice = Number(foliage.price);
+  const wrappingPrice = Number(wrapping.price);
+  const laborPrice = Number(size.laborPrice);
+  const extrasSubtotal = extras.reduce((sum, item) => sum + Number(item.price), 0);
   const total = flowersSubtotal + foliagePrice + wrappingPrice + laborPrice + extrasSubtotal;
+
+  if (!Number.isFinite(total) || total <= 0) {
+    throw new Error('La cotización debe ser mayor a $ 0 COP.');
+  }
 
   const occasion = String(selection.occasion ?? '').trim() || (config.occasions?.[0] ?? 'Sin ocasión específica');
   const dedication = String(selection.dedication ?? '')
     .trim()
     .slice(0, MAX_DEDICATION_LENGTH);
+
+  const deliveryType = String(selection.deliveryType ?? '').trim();
+  const branchName = String(selection.branchName ?? '').trim();
+  const rawDeliveryDate = String(selection.deliveryDate ?? '').trim();
+  let deliveryDate = '';
+  if (rawDeliveryDate) {
+    if (!isValidIsoDate(rawDeliveryDate)) {
+      throw new Error('La fecha de entrega solicitada no es válida.');
+    }
+    if (options.referenceDate && isValidIsoDate(options.referenceDate) && rawDeliveryDate < options.referenceDate) {
+      throw new Error('La fecha de entrega no puede ser anterior a hoy.');
+    }
+    deliveryDate = rawDeliveryDate;
+  }
 
   const lineItems = [
     ...flowerBreakdown.map((item) => ({
@@ -112,18 +187,21 @@ export function calculateBouquetQuote(config, selection = {}) {
     },
     {
       label: 'Diseño y armado',
-      detail: `Tamaño ${size.name} (${size.stems} tallos)`,
+      detail: totalStems === size.stems
+        ? `Tamaño ${size.name} (${size.stems} tallos)`
+        : `Base ${size.name} · ${totalStems} tallos personalizados`,
       amount: laborPrice,
     },
     ...extras.map((extra) => ({
       label: 'Extra',
       detail: extra.name,
-      amount: Number(extra.price) || 0,
+      amount: Number(extra.price),
     })),
   ];
 
   return {
     size,
+    totalStems,
     flowers,
     flowerBreakdown,
     foliage,
@@ -131,6 +209,9 @@ export function calculateBouquetQuote(config, selection = {}) {
     extras,
     occasion,
     dedication,
+    deliveryType,
+    deliveryDate,
+    branchName,
     flowersSubtotal,
     foliagePrice,
     wrappingPrice,
@@ -165,10 +246,17 @@ export function formatQuoteSummaryText(
   quote,
   { brandName = 'J&G Flores', quoteCode = '', isMockData = false } = {}
 ) {
+  const stemCount = quote.totalStems ?? quote.size.stems;
+  const deliveryText = formatDeliveryDetails({
+    deliveryType: quote.deliveryType,
+    deliveryDate: quote.deliveryDate,
+    branchName: quote.branchName,
+  });
+
   const lines = [
     `Cotización — ${brandName}`,
     quoteCode ? `Código: ${quoteCode}` : null,
-    `Tamaño: ${quote.size.name} (${quote.size.stems} tallos)`,
+    `Tamaño: ${quote.size.name} (${stemCount} tallos)`,
     `Flores: ${quote.flowerBreakdown.map((f) => `${f.stems} ${f.name}`).join(' + ')}`,
     `Follaje: ${quote.foliage.name}`,
     `Presentación: ${quote.wrapping.name}`,
@@ -176,6 +264,7 @@ export function formatQuoteSummaryText(
       ? `Extras: ${quote.extras.map((e) => e.name).join(', ')}`
       : 'Extras: Ninguno',
     `Ocasión: ${quote.occasion}`,
+    deliveryText ? `Entrega: ${deliveryText}` : null,
     quote.dedication ? `Dedicatoria: "${quote.dedication}"` : null,
     '',
     'Desglose:',
@@ -197,22 +286,32 @@ export function formatQuoteSummaryText(
  */
 export function buildCustomBouquetWhatsAppPayload(catalog, quote, quoteCode = '') {
   const number = catalog.brand.whatsappNumber;
+  const stemCount = quote.totalStems ?? quote.size.stems;
   const flowersText = quote.flowerBreakdown
     .map((item) => `${item.stems} ${item.name}`)
     .join(' + ');
   const extrasText = quote.extras.length > 0
     ? quote.extras.map((item) => item.name).join(', ')
     : 'Ninguno';
+  const deliveryText = formatDeliveryDetails({
+    deliveryType: quote.deliveryType,
+    deliveryDate: quote.deliveryDate,
+    branchName: quote.branchName,
+  });
 
   const parts = [
     `Hola ${catalog.brand.brandName}, quiero cotizar mi ramo personalizado${quoteCode ? ` (${quoteCode})` : ''}:`,
-    `• Tamaño: ${quote.size.name} (${quote.size.stems} tallos)`,
+    `• Tamaño: ${quote.size.name} (${stemCount} tallos)`,
     `• Flores: ${flowersText}`,
     `• Follaje: ${quote.foliage.name}`,
     `• Presentación: ${quote.wrapping.name}`,
     `• Extras: ${extrasText}`,
     `• Ocasión: ${quote.occasion}`,
   ];
+
+  if (deliveryText) {
+    parts.push(`• Entrega: ${deliveryText}`);
+  }
 
   if (quote.dedication) {
     parts.push(`• Dedicatoria: "${quote.dedication}"`);

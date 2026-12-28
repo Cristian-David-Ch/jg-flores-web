@@ -9,12 +9,22 @@ import { attachCircularWave, playCircularReveal } from './microInteractions.js';
 export function initCareGuide({ catalog }) {
   const section = document.getElementById('cuidar-flores');
   const guide = catalog?.careGuide;
-  if (!section || !guide) return;
+  if (!section) return;
 
   const stepsGrid = document.getElementById('care-steps-grid');
   const tabsBox = document.getElementById('care-tabs');
   const panelBox = document.getElementById('care-panel');
   const avoidGrid = document.getElementById('care-avoid-grid');
+
+  if (!guide || !Array.isArray(guide.generalSteps) || !Array.isArray(guide.flowerGuides)) {
+    if (stepsGrid) {
+      const pending = document.createElement('p');
+      pending.className = 'module-pending';
+      pending.textContent = 'La guía de cuidado floral está pendiente de configuración.';
+      stepsGrid.replaceChildren(pending);
+    }
+    return;
+  }
 
   // 1. Pasos universales numerados
   stepsGrid.replaceChildren();
@@ -46,7 +56,7 @@ export function initCareGuide({ catalog }) {
     stepsGrid.append(card);
   }
 
-  // 2. Pestañas interactivas por tipo de flor / arreglo
+  // 2. Pestañas interactivas por tipo de flor / arreglo con soporte completo de teclado
   const flowerGuides = guide.flowerGuides || [];
   let activeId = flowerGuides[0]?.id ?? '';
 
@@ -107,30 +117,52 @@ export function initCareGuide({ catalog }) {
     panelBox.append(header, list, proTip);
   }
 
+  function activateTab(item, tabEl, { focus = false } = {}) {
+    activeId = item.id;
+    tabsBox.querySelectorAll('.care-tab').forEach((btn) => {
+      const selected = btn.id === `care-tab-${activeId}`;
+      btn.setAttribute('aria-selected', String(selected));
+      btn.tabIndex = selected ? 0 : -1;
+    });
+    if (focus && tabEl) {
+      tabEl.focus();
+    }
+    const tabRect = tabEl.getBoundingClientRect();
+    const panelRect = panelBox.getBoundingClientRect();
+    const originX = panelRect.width > 0
+      ? Math.min(Math.max(((tabRect.left + tabRect.width / 2 - panelRect.left) / panelRect.width) * 100, 5), 95)
+      : 50;
+    renderPanel(item);
+    playCircularReveal(panelBox, originX.toFixed(1), 8);
+  }
+
   function renderTabs() {
     tabsBox.replaceChildren();
-    for (const item of flowerGuides) {
+    const tabButtons = [];
+    for (let index = 0; index < flowerGuides.length; index += 1) {
+      const item = flowerGuides[index];
       const tab = document.createElement('button');
       tab.type = 'button';
       tab.className = 'filter-pill care-tab';
       tab.id = `care-tab-${item.id}`;
       tab.setAttribute('role', 'tab');
       tab.setAttribute('aria-controls', 'care-panel');
-      tab.setAttribute('aria-selected', String(item.id === activeId));
+      const selected = item.id === activeId;
+      tab.setAttribute('aria-selected', String(selected));
+      tab.tabIndex = selected ? 0 : -1;
       tab.textContent = item.name;
-      tab.addEventListener('click', () => {
-        activeId = item.id;
-        tabsBox.querySelectorAll('.care-tab').forEach((btn) => {
-          btn.setAttribute('aria-selected', String(btn.id === `care-tab-${activeId}`));
-        });
-        const tabRect = tab.getBoundingClientRect();
-        const panelRect = panelBox.getBoundingClientRect();
-        const originX = panelRect.width > 0
-          ? Math.min(Math.max(((tabRect.left + tabRect.width / 2 - panelRect.left) / panelRect.width) * 100, 5), 95)
-          : 50;
-        renderPanel(item);
-        playCircularReveal(panelBox, originX.toFixed(1), 8);
+      tab.addEventListener('click', () => activateTab(item, tab));
+      tab.addEventListener('keydown', (event) => {
+        let nextIndex = -1;
+        if (event.key === 'ArrowRight') nextIndex = (index + 1) % flowerGuides.length;
+        else if (event.key === 'ArrowLeft') nextIndex = (index - 1 + flowerGuides.length) % flowerGuides.length;
+        else if (event.key === 'Home') nextIndex = 0;
+        else if (event.key === 'End') nextIndex = flowerGuides.length - 1;
+        if (nextIndex === -1) return;
+        event.preventDefault();
+        activateTab(flowerGuides[nextIndex], tabButtons[nextIndex], { focus: true });
       });
+      tabButtons.push(tab);
       tabsBox.append(tab);
     }
     const activeGuide = flowerGuides.find((item) => item.id === activeId) || flowerGuides[0];

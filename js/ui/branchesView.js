@@ -2,12 +2,20 @@
  * Vistas de propuesta de valor (#nosotros) y sucursales (#sucursales).
  */
 
-import { buildBranchWhatsAppPayload } from '../services/catalogService.js';
+import { buildBranchWhatsAppPayload, isValidWhatsAppNumber } from '../services/catalogService.js';
 import { createValueIcon } from './illustrations.js';
 
 export function renderValueProps(items = []) {
   const grid = document.getElementById('values-grid');
   grid.replaceChildren();
+
+  if (!Array.isArray(items) || items.length === 0) {
+    const pending = document.createElement('p');
+    pending.className = 'module-pending';
+    pending.textContent = 'La propuesta de valor está pendiente de configuración.';
+    grid.append(pending);
+    return;
+  }
 
   for (const item of items) {
     const card = document.createElement('article');
@@ -28,9 +36,25 @@ export function renderValueProps(items = []) {
   }
 }
 
-export function renderBranches({ catalog, branches, onRequestWhatsApp, onNotify }) {
+export function renderBranches({
+  catalog,
+  branches,
+  onRequestWhatsApp,
+  onNotify,
+  whatsappAllowed = true,
+}) {
   const grid = document.getElementById('branches-grid');
   grid.replaceChildren();
+
+  if (!Array.isArray(branches) || branches.length === 0) {
+    const pending = document.createElement('p');
+    pending.className = 'module-pending';
+    pending.textContent = 'Información de sucursales pendiente de configuración comercial.';
+    grid.append(pending);
+    return;
+  }
+
+  const liveTest = catalog.brand?.whatsappLiveTest === true;
 
   for (const branch of branches) {
     const card = document.createElement('article');
@@ -47,9 +71,17 @@ export function renderBranches({ catalog, branches, onRequestWhatsApp, onNotify 
     const dl = document.createElement('dl');
     dl.className = 'branch-list';
 
-    const whatsappLabel = catalog.isMockData
-      ? `+${branch.whatsappNumber} (prueba)`
-      : `+${branch.whatsappNumber}`;
+    const validPhone = isValidWhatsAppNumber(branch.whatsappNumber);
+    let whatsappLabel = 'Pendiente de configuración';
+    if (validPhone) {
+      if (catalog.isMockData) {
+        whatsappLabel = liveTest
+          ? `+${branch.whatsappNumber} (prueba en vivo)`
+          : `+${branch.whatsappNumber} (prueba)`;
+      } else {
+        whatsappLabel = `+${branch.whatsappNumber}`;
+      }
+    }
 
     const rows = [
       ['Dirección', branch.address],
@@ -79,6 +111,9 @@ export function renderBranches({ catalog, branches, onRequestWhatsApp, onNotify 
     waBtn.type = 'button';
     waBtn.className = 'btn btn--whatsapp btn--compact';
     waBtn.textContent = 'WhatsApp sede';
+    const canSend = validPhone && whatsappAllowed;
+    waBtn.disabled = !canSend;
+    waBtn.setAttribute('aria-disabled', String(!canSend));
     waBtn.addEventListener('click', () => {
       onRequestWhatsApp(buildBranchWhatsAppPayload(catalog, branch), waBtn);
     });

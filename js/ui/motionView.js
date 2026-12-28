@@ -96,7 +96,19 @@ export function initHeroSlider({ catalog, onConsultProduct, onExploreCategory })
   const items = getFeaturedProducts(catalog);
   const categoryMap = new Map(catalog.categories.map((cat) => [cat.id, cat.name]));
 
-  if (!root || !slidesBox || items.length === 0) return;
+  if (!root || !slidesBox) return;
+
+  if (items.length === 0) {
+    const pending = document.createElement('p');
+    pending.className = 'module-pending';
+    pending.textContent = 'Destacados pendientes de configuración en el catálogo.';
+    slidesBox.replaceChildren(pending);
+    dotsBox.replaceChildren();
+    if (prevBtn) prevBtn.disabled = true;
+    if (nextBtn) nextBtn.disabled = true;
+    if (pauseBtn) pauseBtn.disabled = true;
+    return;
+  }
 
   let current = 0;
   let userPaused = prefersReducedMotion();
@@ -172,8 +184,19 @@ export function initHeroSlider({ catalog, onConsultProduct, onExploreCategory })
     dot.className = 'slider-dot';
     dot.setAttribute('role', 'tab');
     dot.setAttribute('aria-selected', String(index === 0));
+    dot.tabIndex = index === 0 ? 0 : -1;
     dot.setAttribute('aria-label', `Ver destacado ${index + 1}: ${product.name}`);
     dot.addEventListener('click', () => goTo(index));
+    dot.addEventListener('keydown', (event) => {
+      let nextIndex = -1;
+      if (event.key === 'ArrowRight') nextIndex = (index + 1) % items.length;
+      else if (event.key === 'ArrowLeft') nextIndex = (index - 1 + items.length) % items.length;
+      else if (event.key === 'Home') nextIndex = 0;
+      else if (event.key === 'End') nextIndex = items.length - 1;
+      if (nextIndex === -1) return;
+      event.preventDefault();
+      goTo(nextIndex, { focusDot: true });
+    });
     dotsBox.append(dot);
     return dot;
   });
@@ -193,7 +216,7 @@ export function initHeroSlider({ catalog, onConsultProduct, onExploreCategory })
 
   let hasRenderedOnce = false;
 
-  function goTo(index) {
+  function goTo(index, { focusDot = false } = {}) {
     current = (index + items.length) % items.length;
     slideEls.forEach((el, idx) => {
       const active = idx === current;
@@ -208,8 +231,13 @@ export function initHeroSlider({ catalog, onConsultProduct, onExploreCategory })
     }
     hasRenderedOnce = true;
     dotEls.forEach((dot, idx) => {
-      dot.setAttribute('aria-selected', String(idx === current));
+      const selected = idx === current;
+      dot.setAttribute('aria-selected', String(selected));
+      dot.tabIndex = selected ? 0 : -1;
     });
+    if (focusDot && dotEls[current]) {
+      dotEls[current].focus();
+    }
     scheduleNext();
   }
 

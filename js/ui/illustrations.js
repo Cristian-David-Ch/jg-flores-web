@@ -78,9 +78,14 @@ export function createProductMedia(product, { eager = false } = {}) {
     const img = document.createElement('img');
     img.src = product.image.url;
     img.alt = product.image.alt || product.name;
+    img.width = 960;
+    img.height = 720;
     img.loading = eager ? 'eager' : 'lazy';
     img.decoding = 'async';
     img.referrerPolicy = 'no-referrer';
+    if (eager) {
+      img.fetchPriority = 'high';
+    }
     img.addEventListener(
       'error',
       () => {

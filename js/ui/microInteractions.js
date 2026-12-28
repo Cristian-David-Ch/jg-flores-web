@@ -115,8 +115,14 @@ export function createMorphButton(button) {
 
 /**
  * Ejecuta una acción con transición morphing (encoger -> giro -> check -> restaurar).
+ * Cuando immediateAction es true, ejecuta actionFn de forma síncrona dentro del
+ * gesto de usuario (necesario para evitar bloqueos de pop-up en Safari/iOS).
  */
-export function runMorphButtonAction(button, actionFn, { loadingMs = 360, successMs = 420 } = {}) {
+export function runMorphButtonAction(
+  button,
+  actionFn,
+  { loadingMs = 360, successMs = 420, immediateAction = false } = {}
+) {
   if (typeof actionFn !== 'function') return;
   if (!button || button.classList.contains('wa-fab') || prefersReducedMotion()) {
     actionFn();
@@ -136,9 +142,15 @@ export function runMorphButtonAction(button, actionFn, { loadingMs = 360, succes
   button.dataset.morphState = 'loading';
   button.setAttribute('aria-busy', 'true');
 
+  if (immediateAction) {
+    actionFn();
+  }
+
   setTimeout(() => {
     button.dataset.morphState = 'success';
-    actionFn();
+    if (!immediateAction) {
+      actionFn();
+    }
 
     setTimeout(() => {
       button.dataset.morphState = 'idle';
