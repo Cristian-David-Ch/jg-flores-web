@@ -10,6 +10,7 @@ import {
   getFeaturedProducts,
 } from '../services/catalogService.js';
 import { createProductMedia } from './illustrations.js';
+import { attachCircularWave, playCircularReveal } from './microInteractions.js';
 
 const AUTOPLAY_MS = 5500;
 
@@ -190,6 +191,8 @@ export function initHeroSlider({ catalog, onConsultProduct, onExploreCategory })
     timer = setInterval(() => goTo(current + 1), AUTOPLAY_MS);
   }
 
+  let hasRenderedOnce = false;
+
   function goTo(index) {
     current = (index + items.length) % items.length;
     slideEls.forEach((el, idx) => {
@@ -200,6 +203,10 @@ export function initHeroSlider({ catalog, onConsultProduct, onExploreCategory })
         btn.tabIndex = active ? 0 : -1;
       });
     });
+    if (hasRenderedOnce && slideEls[current]) {
+      playCircularReveal(slideEls[current], 50, 50);
+    }
+    hasRenderedOnce = true;
     dotEls.forEach((dot, idx) => {
       dot.setAttribute('aria-selected', String(idx === current));
     });
@@ -269,6 +276,7 @@ export function renderCollectionsStrip({ catalog, onSelectCategory }) {
     btn.className = 'collection-card';
     btn.dataset.categoryId = cat.id;
     btn.setAttribute('aria-pressed', 'false');
+    attachCircularWave(btn);
 
     const thumb = document.createElement('span');
     thumb.className = cat.image?.url

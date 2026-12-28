@@ -74,6 +74,7 @@
   border: 1px solid var(--color-border-strong);
   background-color: var(--color-surface);
   color: var(--color-gold);
+  box-shadow: var(--neu-raised-sm);
   font-family: var(--font-display);
   font-size: 1rem;
   font-weight: 600;

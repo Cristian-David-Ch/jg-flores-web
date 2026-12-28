@@ -16,19 +16,19 @@
 [data-theme="obsidian-gold"] {
   color-scheme: dark;
 
-  /* --- Paleta Dirección A: Obsidiana & Oro Champán (Por defecto / Recomendada) --- */
-  --color-bg: #0B0A09;
-  --color-surface: #151311;
-  --color-surface-elevated: #1E1B17;
-  --color-text: #F6F1E7;
-  --color-text-muted: #C8C0B2;
-  --color-gold: #DFBE6F;
+  /* --- Paleta Dirección A: Neo-Obsidiana & Oro Champán (Neumorfismo Negro Híbrido) --- */
+  --color-bg: #141312;
+  --color-surface: #1A1816;
+  --color-surface-elevated: #211F1C;
+  --color-text: #F7F2E8;
+  --color-text-muted: #CDC5B7;
+  --color-gold: #E2C374;
   --color-gold-solid: #D4AE54;
-  --color-gold-hover: #E5C575;
-  --color-on-gold: #0B0A09;
+  --color-gold-hover: #E7C87A;
+  --color-on-gold: #11100E;
   --color-accent-botanical: #1C2620;
-  --color-border: rgba(223, 190, 111, 0.24);
-  --color-border-strong: rgba(223, 190, 111, 0.58);
+  --color-border: rgba(226, 195, 116, 0.20);
+  --color-border-strong: rgba(226, 195, 116, 0.52);
 
   /* CTA WhatsApp — verde esmeralda sobrio compatible con negro y dorado */
   --color-whatsapp-bg: #146C43;
@@ -40,10 +40,16 @@
   --color-warning: #F5C451;
   --color-error: #F88B8B;
 
-  /* Sombras y foco */
-  --shadow-card: 0 10px 30px rgba(0, 0, 0, 0.34);
-  --shadow-card-hover: 0 18px 42px rgba(0, 0, 0, 0.48), 0 0 0 1px rgba(223, 190, 111, 0.36);
-  --shadow-focus: 0 0 0 3px rgba(223, 190, 111, 0.65);
+  /* Sombras neumórficas híbridas y foco */
+  --neu-raised: 8px 8px 18px rgba(4, 4, 3, 0.78), -6px -6px 14px rgba(255, 248, 232, 0.045), inset 1px 1px 0 rgba(255, 248, 232, 0.05);
+  --neu-raised-sm: 5px 5px 12px rgba(4, 4, 3, 0.72), -4px -4px 10px rgba(255, 248, 232, 0.04), inset 1px 1px 0 rgba(255, 248, 232, 0.045);
+  --neu-raised-hover: 12px 12px 26px rgba(3, 3, 2, 0.86), -8px -8px 18px rgba(255, 248, 232, 0.055), 0 0 0 1px rgba(226, 195, 116, 0.36);
+  --neu-inset: inset 5px 5px 12px rgba(4, 4, 3, 0.82), inset -4px -4px 10px rgba(255, 248, 232, 0.04);
+  --neu-inset-sm: inset 3px 3px 8px rgba(4, 4, 3, 0.78), inset -3px -3px 7px rgba(255, 248, 232, 0.035);
+  --neu-pressed: inset 4px 4px 10px rgba(4, 4, 3, 0.84), inset -3px -3px 8px rgba(255, 248, 232, 0.045), 0 0 0 1px rgba(226, 195, 116, 0.55);
+  --shadow-card: var(--neu-raised);
+  --shadow-card-hover: var(--neu-raised-hover);
+  --shadow-focus: 0 0 0 3px rgba(226, 195, 116, 0.65);
 
   /* --- Tipografía grande y clara (Mobile First) --- */
   --font-display: 'Playfair Display', Georgia, 'Times New Roman', serif;
@@ -91,6 +97,7 @@
   /* --- Movimiento fluido y accesible --- */
   --ease-fluid: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-smooth: cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-elastic: cubic-bezier(0.34, 1.56, 0.64, 1);
   --duration-fast: 180ms;
   --duration-base: 320ms;
   --duration-slow: 560ms;

@@ -1,5 +1,7 @@
 /**
  * Vista interactiva del módulo "Armar mi ramo" y generador de cotización en COP.
+ * Incluye onda circular, botones morphing, switches elásticos tipo "gota"
+ * y tabla ordenable de tarifas con animación FLIP.
  * 100% construcción segura del DOM (createElement, textContent, replaceChildren).
  */
 
@@ -11,6 +13,14 @@ import {
   formatQuoteSummaryText,
 } from '../services/bouquetService.js';
 import { createBouquetPreviewSvg } from './illustrations.js';
+import {
+  animateFlipReorder,
+  attachCircularWave,
+  createElasticSwitch,
+  createMorphButton,
+  playCircularReveal,
+  runMorphButtonAction,
+} from './microInteractions.js';
 
 const MAX_DEDICATION = 180;
 
@@ -36,6 +46,10 @@ export function initBouquetBuilder({ catalog, onRequestWhatsApp, onNotify = () =
   const occasionSelect = document.getElementById('builder-occasion');
   const dedicationInput = document.getElementById('builder-dedication');
   const dedicationCount = document.getElementById('builder-dedication-count');
+
+  const ratesBody = document.getElementById('flower-rates-body');
+  const ratesSortNameBtn = document.getElementById('rates-sort-name');
+  const ratesSortPriceBtn = document.getElementById('rates-sort-price');
 
   const previewBox = document.getElementById('builder-preview-media');
   const previewSubtitle = document.getElementById('builder-preview-subtitle');
@@ -76,12 +90,16 @@ export function initBouquetBuilder({ catalog, onRequestWhatsApp, onNotify = () =
   let state = createInitialState();
   let lastQuote = null;
   let lastQuoteCode = '';
+  let hasRenderedPreview = false;
+  const rateSort = { col: 'price', dir: 'asc' };
+  const rateRowCache = new Map();
 
   function buildOptionCard({ className = 'option-card', selected, onClick, children }) {
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = className;
     btn.setAttribute('aria-pressed', String(Boolean(selected)));
+    attachCircularWave(btn);
     btn.append(...children);
     btn.addEventListener('click', onClick);
     return btn;
@@ -231,31 +249,102 @@ export function initBouquetBuilder({ catalog, onRequestWhatsApp, onNotify = () =
   }
 
   function renderExtras() {
+    extrasBox.className = 'extras-switch-list';
     extrasBox.replaceChildren();
     for (const extra of config.extras) {
-      const label = document.createElement('span');
-      label.className = 'extra-chip-label';
-      label.textContent = extra.name;
+      const switchEl = createElasticSwitch({
+        id: `extra-switch-${extra.id}`,
+        label: extra.name,
+        sublabel: extra.price === 0 ? 'Incluida sin costo' : `+ ${formatPriceCOP(extra.price)}`,
+        checked: state.extraIds.includes(extra.id),
+        onChange: (nextChecked) => {
+          if (nextChecked) {
+            state.extraIds = [...new Set([...state.extraIds, extra.id])];
+          } else {
+            state.extraIds = state.extraIds.filter((id) => id !== extra.id);
+          }
+          updateSummary();
+          if (!quoteResult.hidden) {
+            hideQuoteResult();
+          }
+        },
+      });
+      extrasBox.append(switchEl);
+    }
+  }
 
-      const price = document.createElement('span');
-      price.className = 'extra-chip-price tabular';
-      price.textContent = extra.price === 0 ? 'Incluida' : `+ ${formatPriceCOP(extra.price)}`;
+  function getOrCreateRateRow(flower) {
+    if (rateRowCache.has(flower.id)) {
+      return rateRowCache.get(flower.id);
+    }
+    const tr = document.createElement('tr');
+    tr.dataset.flowerId = flower.id;
 
-      extrasBox.append(
-        buildOptionCard({
-          className: 'extra-chip',
-          selected: state.extraIds.includes(extra.id),
-          onClick: () => {
-            if (state.extraIds.includes(extra.id)) {
-              state.extraIds = state.extraIds.filter((id) => id !== extra.id);
-            } else {
-              state.extraIds = [...state.extraIds, extra.id];
-            }
-            updateUI();
-          },
-          children: [label, price],
-        })
-      );
+    const nameTd = document.createElement('td');
+    const nameWrap = document.createElement('span');
+    nameWrap.className = 'rates-flower-cell';
+
+    const swatch = document.createElement('span');
+    swatch.className = 'flower-swatch';
+    swatch.style.setProperty('--swatch-color', flower.swatchColor);
+    swatch.setAttribute('aria-hidden', 'true');
+
+    const nameText = document.createElement('span');
+    nameText.textContent = flower.name;
+
+    nameWrap.append(swatch, nameText);
+    nameTd.append(nameWrap);
+
+    const priceTd = document.createElement('td');
+    priceTd.className = 'tabular';
+    priceTd.textContent = formatPriceCOP(flower.pricePerStem).replace(' COP', '');
+
+    const estTd = document.createElement('td');
+    estTd.className = 'tabular';
+    estTd.textContent = formatPriceCOP(flower.pricePerStem * 18).replace(' COP', '');
+
+    tr.append(nameTd, priceTd, estTd);
+    rateRowCache.set(flower.id, tr);
+    return tr;
+  }
+
+  function syncRateSortLabels() {
+    if (ratesSortNameBtn) {
+      ratesSortNameBtn.textContent = rateSort.col === 'name'
+        ? `Flor ${rateSort.dir === 'asc' ? '↑' : '↓'}`
+        : 'Flor';
+      ratesSortNameBtn.setAttribute('aria-pressed', String(rateSort.col === 'name'));
+    }
+    if (ratesSortPriceBtn) {
+      ratesSortPriceBtn.textContent = rateSort.col === 'price'
+        ? `Precio / tallo ${rateSort.dir === 'asc' ? '↑' : '↓'}`
+        : 'Precio / tallo';
+      ratesSortPriceBtn.setAttribute('aria-pressed', String(rateSort.col === 'price'));
+    }
+  }
+
+  function renderRatesTable({ animate = false } = {}) {
+    if (!ratesBody) return;
+
+    const sorted = [...config.flowers].sort((a, b) => {
+      if (rateSort.col === 'name') {
+        const cmp = a.name.localeCompare(b.name, 'es');
+        return rateSort.dir === 'asc' ? cmp : -cmp;
+      }
+      const cmp = a.pricePerStem - b.pricePerStem;
+      return rateSort.dir === 'asc' ? cmp : -cmp;
+    });
+
+    const updateRows = () => {
+      const rows = sorted.map((flower) => getOrCreateRateRow(flower));
+      ratesBody.replaceChildren(...rows);
+    };
+
+    syncRateSortLabels();
+    if (animate) {
+      animateFlipReorder(ratesBody, (el) => el.dataset.flowerId, updateRows);
+    } else {
+      updateRows();
     }
   }
 
@@ -307,6 +396,10 @@ export function initBouquetBuilder({ catalog, onRequestWhatsApp, onNotify = () =
         wrappingStyle: quote.wrapping.style,
       })
     );
+    if (hasRenderedPreview) {
+      playCircularReveal(previewBox, 50, 50);
+    }
+    hasRenderedPreview = true;
 
     const flowersText = quote.flowerBreakdown
       .map((item) => `${item.stems} ${item.name}`)
@@ -341,6 +434,7 @@ export function initBouquetBuilder({ catalog, onRequestWhatsApp, onNotify = () =
     quoteTotalEl.textContent = quote.formattedTotal;
 
     quoteResult.hidden = false;
+    playCircularReveal(quoteResult, 50, 12);
     quoteResult.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     onNotify(`Cotización ${lastQuoteCode} generada.`);
   }
@@ -357,6 +451,34 @@ export function initBouquetBuilder({ catalog, onRequestWhatsApp, onNotify = () =
     }
   }
 
+  if (ratesSortNameBtn) {
+    ratesSortNameBtn.addEventListener('click', () => {
+      if (rateSort.col === 'name') {
+        rateSort.dir = rateSort.dir === 'asc' ? 'desc' : 'asc';
+      } else {
+        rateSort.col = 'name';
+        rateSort.dir = 'asc';
+      }
+      renderRatesTable({ animate: true });
+    });
+  }
+
+  if (ratesSortPriceBtn) {
+    ratesSortPriceBtn.addEventListener('click', () => {
+      if (rateSort.col === 'price') {
+        rateSort.dir = rateSort.dir === 'asc' ? 'desc' : 'asc';
+      } else {
+        rateSort.col = 'price';
+        rateSort.dir = 'asc';
+      }
+      renderRatesTable({ animate: true });
+    });
+  }
+
+  createMorphButton(generateBtn);
+  createMorphButton(quickWaBtn);
+  createMorphButton(quoteWaBtn);
+
   occasionSelect.addEventListener('change', () => {
     state.occasion = occasionSelect.value;
     if (!quoteResult.hidden) hideQuoteResult();
@@ -368,7 +490,9 @@ export function initBouquetBuilder({ catalog, onRequestWhatsApp, onNotify = () =
     if (!quoteResult.hidden) hideQuoteResult();
   });
 
-  generateBtn.addEventListener('click', showGeneratedQuote);
+  generateBtn.addEventListener('click', () => {
+    runMorphButtonAction(generateBtn, showGeneratedQuote, { loadingMs: 360, successMs: 420 });
+  });
 
   quickWaBtn.addEventListener('click', () => {
     const quote = lastQuote || calculateBouquetQuote(config, state);
@@ -408,6 +532,7 @@ export function initBouquetBuilder({ catalog, onRequestWhatsApp, onNotify = () =
   });
 
   renderOccasions();
+  renderRatesTable({ animate: false });
   dedicationCount.textContent = `0 / ${MAX_DEDICATION}`;
   updateUI();
 }

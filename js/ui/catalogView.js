@@ -9,6 +9,12 @@ import {
   formatPriceCOP,
 } from '../services/catalogService.js';
 import { createProductMedia } from './illustrations.js';
+import {
+  animateFlipReorder,
+  attachCircularWave,
+  createElasticSwitch,
+  createMorphButton,
+} from './microInteractions.js';
 
 const PRICE_OPTIONS = [
   { id: 'all', label: 'Todos los precios' },
@@ -26,18 +32,23 @@ export function initCatalogView({
   const filterBar = document.getElementById('filter-bar');
   const priceBar = document.getElementById('price-filter-bar');
   const sortSelect = document.getElementById('catalog-sort');
+  const featuredToggleMount = document.getElementById('catalog-featured-toggle');
   const grid = document.getElementById('catalog-grid');
   const counter = document.getElementById('catalog-counter');
   const searchInput = document.getElementById('catalog-search');
   const clearBtn = document.getElementById('catalog-search-clear');
 
   const categoryMap = new Map(catalog.categories.map((cat) => [cat.id, cat]));
+  const cardCache = new Map();
   const state = {
     categoryId: 'all',
     query: '',
     priceRange: 'all',
     sortBy: 'featured',
+    featuredOnly: false,
   };
+
+  let featuredSwitchEl = null;
 
   function updateClearVisibility() {
     clearBtn.hidden = state.query.trim().length === 0;
@@ -54,6 +65,9 @@ export function initCatalogView({
     }
     if (sortSelect) {
       sortSelect.value = state.sortBy;
+    }
+    if (featuredSwitchEl) {
+      featuredSwitchEl.setAttribute('aria-checked', String(state.featuredOnly));
     }
   }
 
@@ -73,12 +87,27 @@ export function initCatalogView({
     state.query = '';
     state.priceRange = 'all';
     state.sortBy = 'featured';
+    state.featuredOnly = false;
     searchInput.value = '';
     updateClearVisibility();
     syncFilterButtons();
     renderProducts();
     onCategoryChange('all');
     searchInput.focus();
+  }
+
+  function renderFeaturedToggle() {
+    if (!featuredToggleMount) return;
+    featuredSwitchEl = createElasticSwitch({
+      id: 'catalog-featured-switch',
+      label: 'Solo destacados',
+      checked: state.featuredOnly,
+      onChange: (next) => {
+        state.featuredOnly = next;
+        renderProducts();
+      },
+    });
+    featuredToggleMount.replaceChildren(featuredSwitchEl);
   }
 
   function renderFilters() {
@@ -125,7 +154,7 @@ export function initCatalogView({
     const message = document.createElement('p');
     message.textContent = state.query.trim()
       ? `No hay coincidencias para "${state.query.trim()}" con los filtros activos. Prueba otro término o muestra todo el catálogo.`
-      : 'No hay arreglos disponibles en esa combinación de categoría y precio.';
+      : 'No hay arreglos disponibles en esa combinación de categoría, destacados y precio.';
 
     const resetBtn = document.createElement('button');
     resetBtn.type = 'button';
@@ -137,12 +166,13 @@ export function initCatalogView({
     grid.append(empty);
   }
 
-  function buildProductCard(product, index) {
+  function buildProductCard(product) {
     const card = document.createElement('article');
     card.className = product.featured
-      ? 'product-card product-card--featured card-enter'
-      : 'product-card card-enter';
-    card.style.setProperty('--card-delay', `${Math.min(index, 5) * 45}ms`);
+      ? 'product-card product-card--featured'
+      : 'product-card';
+    card.dataset.productId = product.id;
+    attachCircularWave(card);
 
     const media = document.createElement('div');
     media.className = 'product-media';
@@ -190,6 +220,7 @@ export function initCatalogView({
     orderBtn.type = 'button';
     orderBtn.className = 'btn btn--whatsapp btn--compact';
     orderBtn.textContent = 'Pedir';
+    createMorphButton(orderBtn);
     orderBtn.addEventListener('click', () => {
       onRequestWhatsApp(buildProductWhatsAppPayload(catalog, product), orderBtn);
     });
@@ -201,20 +232,32 @@ export function initCatalogView({
     return card;
   }
 
+  function getOrCreateCard(product) {
+    if (!cardCache.has(product.id)) {
+      cardCache.set(product.id, buildProductCard(product));
+    }
+    return cardCache.get(product.id);
+  }
+
   function renderProducts() {
     const filtered = filterProducts(catalog.products, state, catalog.categories);
     const total = catalog.products.length;
     counter.textContent = `Mostrando ${filtered.length} de ${total} arreglos`;
 
-    grid.replaceChildren();
     if (filtered.length === 0) {
+      grid.replaceChildren();
       renderEmptyState();
       return;
     }
 
-    filtered.forEach((product, index) => {
-      grid.append(buildProductCard(product, index));
-    });
+    animateFlipReorder(
+      grid,
+      (el) => el.dataset.productId,
+      () => {
+        const nodes = filtered.map((product) => getOrCreateCard(product));
+        grid.replaceChildren(...nodes);
+      }
+    );
   }
 
   searchInput.addEventListener('input', () => {
@@ -239,6 +282,7 @@ export function initCatalogView({
   }
 
   updateClearVisibility();
+  renderFeaturedToggle();
   renderFilters();
   renderProducts();
 

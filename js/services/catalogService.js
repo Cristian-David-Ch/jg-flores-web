@@ -85,7 +85,7 @@ const PRICE_RANGES = {
  */
 export function filterProducts(
   products,
-  { categoryId = 'all', query = '', priceRange = 'all', sortBy = 'featured' } = {},
+  { categoryId = 'all', query = '', priceRange = 'all', sortBy = 'featured', featuredOnly = false } = {},
   categories = []
 ) {
   const categoryNames = new Map(categories.map((cat) => [cat.id, normalizeText(cat.name)]));
@@ -94,6 +94,7 @@ export function filterProducts(
 
   const filtered = products.filter((product) => {
     if (product.available === false) return false;
+    if (featuredOnly && product.featured !== true) return false;
     if (categoryId !== 'all' && product.categoryId !== categoryId) return false;
     if (!matchesPrice(product.price)) return false;
 

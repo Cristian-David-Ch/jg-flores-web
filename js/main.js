@@ -56,7 +56,9 @@ function hydrateBrand(catalog) {
     banner.textContent =
       catalog.notice || 'Datos de prueba ficticios. No corresponden a precios ni teléfonos reales.';
     banner.hidden = false;
-    footerNote.textContent = 'Precios, teléfonos y sedes ficticias (isMockData: true).';
+    footerNote.textContent = catalog.brand?.whatsappLiveTest === true
+      ? 'Precios y sedes ficticias (isMockData: true) · WhatsApp en prueba en vivo.'
+      : 'Precios, teléfonos y sedes ficticias (isMockData: true).';
   } else {
     banner.hidden = true;
     footerNote.textContent = 'Atención directa por WhatsApp.';
@@ -105,7 +107,9 @@ async function init() {
     hydrateBrand(catalog);
 
     const requestWhatsApp = (payload, triggerEl) => {
-      modals.triggerWhatsAppAction(payload, triggerEl, isMockData);
+      modals.triggerWhatsAppAction(payload, triggerEl, isMockData, {
+        liveTest: catalog.brand?.whatsappLiveTest === true,
+      });
     };
 
     wireGeneralWhatsAppButtons(catalog, requestWhatsApp);

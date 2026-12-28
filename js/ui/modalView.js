@@ -8,6 +8,7 @@ import {
   formatPriceCOP,
 } from '../services/catalogService.js';
 import { createProductMedia } from './illustrations.js';
+import { playCircularReveal, runMorphButtonAction } from './microInteractions.js';
 
 const FOCUSABLE_SELECTOR = [
   'a[href]',
@@ -96,6 +97,7 @@ export function initModals({ onModalToggle, onNotify }) {
 
     productModal.hidden = false;
     notifyModalState();
+    playCircularReveal(productModal.querySelector('.modal-dialog'), 50, 50);
     productClose.focus();
   }
 
@@ -119,6 +121,7 @@ export function initModals({ onModalToggle, onNotify }) {
 
     waModal.hidden = false;
     notifyModalState();
+    playCircularReveal(waModal.querySelector('.modal-dialog'), 50, 50);
     waClose.focus();
   }
 
@@ -131,12 +134,22 @@ export function initModals({ onModalToggle, onNotify }) {
     }
   }
 
-  function triggerWhatsAppAction(payload, triggerEl, isMockData) {
-    if (isMockData) {
+  function triggerWhatsAppAction(payload, triggerEl, isMockData, { liveTest = false } = {}) {
+    document.body.dataset.lastWaUrl = payload.url;
+
+    const execute = () => {
+      if (!isMockData || liveTest) {
+        onNotify('Abriendo WhatsApp...');
+        const opened = window.open(payload.url, '_blank', 'noopener,noreferrer');
+        if (!opened) {
+          window.location.assign(payload.url);
+        }
+        return;
+      }
       openWaPreview(payload, triggerEl);
-      return;
-    }
-    window.open(payload.url, '_blank', 'noopener,noreferrer');
+    };
+
+    runMorphButtonAction(triggerEl, execute, { loadingMs: 320, successMs: 380 });
   }
 
   productClose.addEventListener('click', closeProductModal);
@@ -149,7 +162,8 @@ export function initModals({ onModalToggle, onNotify }) {
     triggerWhatsAppAction(
       buildProductWhatsAppPayload(activeCatalog, activeProduct),
       modalWaBtn,
-      activeCatalog.isMockData === true
+      activeCatalog.isMockData === true,
+      { liveTest: activeCatalog.brand?.whatsappLiveTest === true }
     );
   });
 

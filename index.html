@@ -13,7 +13,7 @@
   <meta property="og:locale" content="es_CO" />
   <meta property="og:url" content="https://cristian-david-ch.github.io/jg-flores-web/" />
   <meta name="twitter:card" content="summary" />
-  <meta name="theme-color" content="#0B0A09" />
+  <meta name="theme-color" content="#141312" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='32' fill='%230B0A09' stroke='%23DFBE6F' stroke-width='3'/%3E%3Ctext x='32' y='40' text-anchor='middle' fill='%23DFBE6F' font-family='Georgia,serif' font-size='22' font-weight='600'%3EJ%26amp%3BG%3C/text%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -182,14 +182,17 @@
               </button>
             </div>
 
-            <div class="sort-field">
-              <label class="sort-label" for="catalog-sort">Ordenar</label>
-              <select id="catalog-sort" class="sort-select">
-                <option value="featured">Destacados</option>
-                <option value="price-asc">Precio: menor a mayor</option>
-                <option value="price-desc">Precio: mayor a menor</option>
-                <option value="name-asc">Nombre: A–Z</option>
-              </select>
+            <div class="toolbar-controls">
+              <div id="catalog-featured-toggle"></div>
+              <div class="sort-field">
+                <label class="sort-label" for="catalog-sort">Ordenar</label>
+                <select id="catalog-sort" class="sort-select">
+                  <option value="featured">Destacados</option>
+                  <option value="price-asc">Precio: menor a mayor</option>
+                  <option value="price-desc">Precio: mayor a menor</option>
+                  <option value="name-asc">Nombre: A–Z</option>
+                </select>
+              </div>
             </div>
           </div>
 
@@ -235,6 +238,31 @@
                 </div>
               </div>
               <div class="options-grid options-grid--flowers" id="builder-flowers" role="group" aria-label="Seleccionar flores principales"></div>
+            </div>
+
+            <div class="rates-card" aria-label="Comparador de tarifas por flor">
+              <div class="rates-card-head">
+                <h4>Comparador de tarifas por flor</h4>
+                <p>Toca los encabezados para reordenar las filas suavemente y comparar el costo por tallo.</p>
+              </div>
+              <table class="rates-table" id="flower-rates-table">
+                <thead>
+                  <tr>
+                    <th scope="col">
+                      <button type="button" class="rates-sort-btn" id="rates-sort-name" data-sort-col="name">
+                        Flor
+                      </button>
+                    </th>
+                    <th scope="col">
+                      <button type="button" class="rates-sort-btn" id="rates-sort-price" data-sort-col="price">
+                        Precio / tallo ↑
+                      </button>
+                    </th>
+                    <th scope="col">Est. 18 tallos</th>
+                  </tr>
+                </thead>
+                <tbody id="flower-rates-body"></tbody>
+              </table>
             </div>
 
             <div class="builder-step">

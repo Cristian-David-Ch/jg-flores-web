@@ -1935,6 +1935,428 @@
   line-height: 1.5;
 }
 
+/* --- Neumorfismo Negro Híbrido (Neo-Obsidiana & Oro Champán) --- */
+.menu-toggle,
+.filter-pill,
+.price-pill,
+.btn--secondary,
+.slider-icon-btn,
+.modal-close {
+  box-shadow: var(--neu-raised-sm);
+}
+
+.option-card,
+.value-icon,
+.builder-step-num,
+.care-avoid-card {
+  box-shadow: var(--neu-raised-sm);
+}
+
+.search-input,
+.sort-select,
+.builder-select,
+.builder-textarea,
+.modal-meta,
+.care-metric,
+.quote-meta,
+.summary-preview,
+.wa-url-box {
+  box-shadow: var(--neu-inset);
+}
+
+.option-card[aria-pressed="true"],
+.collection-card[aria-pressed="true"],
+.price-pill[aria-pressed="true"] {
+  box-shadow: var(--neu-pressed);
+}
+
+.filter-pill:active,
+.price-pill:active,
+.option-card:active,
+.btn--secondary:active {
+  box-shadow: var(--neu-inset-sm);
+}
+
+/* Barra de controles en #catalogo (switch Solo destacados + Ordenar) */
+.toolbar-controls {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+@media (min-width: 720px) {
+  .toolbar-controls {
+    flex-direction: row;
+    align-items: center;
+    gap: var(--space-4);
+  }
+}
+
+/* --- 3a. Transición circular en onda (clip-path) --- */
+.wave-surface {
+  position: relative;
+  overflow: hidden;
+}
+
+@keyframes circularWaveExpand {
+  from {
+    clip-path: circle(0% at var(--wave-x, 50%) var(--wave-y, 50%));
+    opacity: 0.42;
+  }
+  to {
+    clip-path: circle(150% at var(--wave-x, 50%) var(--wave-y, 50%));
+    opacity: 0;
+  }
+}
+
+@keyframes circularRevealIn {
+  from {
+    clip-path: circle(0% at var(--reveal-x, 50%) var(--reveal-y, 50%));
+    opacity: 0.65;
+  }
+  to {
+    clip-path: circle(150% at var(--reveal-x, 50%) var(--reveal-y, 50%));
+    opacity: 1;
+  }
+}
+
+.wave-ripple {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 4;
+  background: radial-gradient(
+    circle at var(--wave-x, 50%) var(--wave-y, 50%),
+    color-mix(in srgb, var(--color-gold) 36%, transparent),
+    color-mix(in srgb, var(--color-gold) 12%, transparent) 45%,
+    transparent 72%
+  );
+  animation: circularWaveExpand 620ms var(--ease-fluid) forwards;
+}
+
+.circular-reveal {
+  animation: circularRevealIn 520ms var(--ease-fluid) both;
+}
+
+/* --- 3b. Botones morphing (se encogen a círculo de carga -> check) --- */
+@keyframes morphSpin {
+  to { transform: translate(-50%, -50%) rotate(360deg); }
+}
+
+@keyframes morphCheckPop {
+  0% { transform: translate(-50%, -50%) scale(0.4); opacity: 0; }
+  65% { transform: translate(-50%, -50%) scale(1.15); opacity: 1; }
+  100% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+}
+
+.btn--morph {
+  position: relative;
+  overflow: hidden;
+  width: var(--btn-idle-width, auto);
+  min-width: 3rem;
+  transition: width 320ms var(--ease-fluid),
+              min-width 320ms var(--ease-fluid),
+              padding 280ms var(--ease-fluid),
+              border-radius 320ms var(--ease-fluid),
+              background-color var(--duration-fast) var(--ease-smooth),
+              border-color var(--duration-fast) var(--ease-smooth),
+              color var(--duration-fast) var(--ease-smooth),
+              transform var(--duration-fast) var(--ease-fluid);
+}
+
+.btn--morph .btn-label {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+  transition: opacity 150ms ease;
+}
+
+.btn--morph .btn-spinner,
+.btn--morph .btn-check {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+}
+
+.btn--morph .btn-spinner {
+  width: 1.35rem;
+  height: 1.35rem;
+  border-radius: 50%;
+  border: 2.5px solid color-mix(in srgb, currentColor 25%, transparent);
+  border-top-color: currentColor;
+}
+
+.btn--morph[data-morph-state="loading"],
+.btn--morph[data-morph-state="success"] {
+  width: 3rem;
+  min-width: 3rem;
+  padding-inline: 0;
+  border-radius: var(--radius-pill);
+  margin-inline: auto;
+  pointer-events: none;
+}
+
+.btn--morph[data-morph-state="loading"] .btn-label,
+.btn--morph[data-morph-state="success"] .btn-label {
+  opacity: 0;
+}
+
+.btn--morph[data-morph-state="loading"] .btn-spinner {
+  opacity: 1;
+  animation: morphSpin 650ms linear infinite;
+}
+
+.btn--morph[data-morph-state="success"] .btn-check {
+  opacity: 1;
+  animation: morphCheckPop 280ms var(--ease-elastic) both;
+}
+
+/* --- 3c. Interruptores elásticos tipo "gota" --- */
+@keyframes dropletStretchOn {
+  0% { transform: translateX(0) scaleX(1); }
+  45% { transform: translateX(0.45rem) scaleX(1.38) scaleY(0.84); }
+  100% { transform: translateX(1.5rem) scaleX(1) scaleY(1); }
+}
+
+@keyframes dropletStretchOff {
+  0% { transform: translateX(1.5rem) scaleX(1); }
+  45% { transform: translateX(0.75rem) scaleX(1.38) scaleY(0.84); }
+  100% { transform: translateX(0) scaleX(1) scaleY(1); }
+}
+
+.extras-switch-list {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-3);
+}
+
+@media (min-width: 640px) {
+  .extras-switch-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.elastic-switch-control {
+  appearance: none;
+  width: 100%;
+  min-height: 3.35rem;
+  padding: 0.7rem 0.95rem;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border);
+  background-color: var(--color-surface-elevated);
+  color: var(--color-text);
+  box-shadow: var(--neu-raised-sm);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color var(--duration-fast) var(--ease-smooth),
+              box-shadow var(--duration-fast) var(--ease-smooth);
+}
+
+.elastic-switch-control:hover {
+  border-color: var(--color-border-strong);
+}
+
+.elastic-switch-control[aria-checked="true"] {
+  border-color: var(--color-gold);
+  box-shadow: var(--neu-pressed);
+}
+
+.elastic-switch-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  min-width: 0;
+}
+
+.elastic-switch-label {
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+  color: var(--color-text);
+  line-height: 1.3;
+}
+
+.elastic-switch-sublabel {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--color-gold);
+}
+
+.elastic-switch-track {
+  position: relative;
+  width: 3.5rem;
+  height: 2rem;
+  padding: 0.25rem;
+  border-radius: var(--radius-pill);
+  background-color: var(--color-bg);
+  border: 1px solid var(--color-border);
+  box-shadow: var(--neu-inset-sm);
+  flex-shrink: 0;
+  transition: border-color var(--duration-fast) var(--ease-smooth),
+              background-color var(--duration-fast) var(--ease-smooth);
+}
+
+.elastic-switch-control[aria-checked="true"] .elastic-switch-track {
+  border-color: var(--color-gold);
+  background-color: color-mix(in srgb, var(--color-gold) 18%, var(--color-bg));
+}
+
+.elastic-switch-thumb {
+  display: block;
+  width: 1.4rem;
+  height: 1.4rem;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(145deg, #5A554E, #38342F);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.6);
+  transform-origin: center center;
+  transform: translateX(0);
+  transition: transform 340ms var(--ease-elastic),
+              background 240ms var(--ease-smooth);
+}
+
+.elastic-switch-control[aria-checked="true"] .elastic-switch-thumb {
+  background: linear-gradient(145deg, var(--color-gold-hover), var(--color-gold-solid));
+  box-shadow: 0 0 12px color-mix(in srgb, var(--color-gold) 45%, transparent);
+  transform: translateX(1.5rem);
+}
+
+.elastic-switch-control[data-stretching="on"] .elastic-switch-thumb {
+  animation: dropletStretchOn 360ms var(--ease-elastic) both;
+}
+
+.elastic-switch-control[data-stretching="off"] .elastic-switch-thumb {
+  animation: dropletStretchOff 360ms var(--ease-elastic) both;
+}
+
+/* Switch compacto en la barra de herramientas del catálogo */
+.toolbar-controls .elastic-switch-control {
+  width: auto;
+  min-height: 3.05rem;
+  border-radius: var(--radius-pill);
+  padding: 0.45rem 0.5rem 0.45rem 1rem;
+  white-space: nowrap;
+}
+
+/* --- 3d. Tabla ordenable FLIP de tarifas por flor --- */
+.rates-card {
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  padding: var(--space-5);
+  box-shadow: var(--neu-raised);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.rates-card-head h4 {
+  margin: 0 0 0.25rem;
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+  color: var(--color-text);
+}
+
+.rates-card-head p {
+  margin: 0;
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+}
+
+.rates-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0 0.45rem;
+  table-layout: fixed;
+  font-size: var(--font-size-xs);
+}
+
+.rates-table th {
+  text-align: left;
+  padding: 0 0.35rem 0.25rem;
+  color: var(--color-text-muted);
+  font-weight: 600;
+}
+
+.rates-table th:nth-child(1) {
+  width: 46%;
+}
+
+.rates-table th:nth-child(2),
+.rates-table th:nth-child(3) {
+  width: 27%;
+  text-align: right;
+}
+
+.rates-sort-btn {
+  appearance: none;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  color: var(--color-gold);
+  font-size: var(--font-size-xs);
+  font-weight: 700;
+  padding: 0.35rem 0.4rem;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  transition: background-color var(--duration-fast) var(--ease-smooth),
+              border-color var(--duration-fast) var(--ease-smooth);
+}
+
+.rates-sort-btn:hover {
+  border-color: var(--color-border-strong);
+  background-color: var(--color-surface-elevated);
+}
+
+.rates-table tbody tr {
+  background-color: var(--color-surface-elevated);
+  box-shadow: var(--neu-raised-sm);
+  will-change: transform;
+}
+
+.rates-table tbody td {
+  padding: 0.65rem 0.55rem;
+  border-block: 1px solid var(--color-border);
+  vertical-align: middle;
+}
+
+.rates-table tbody td:first-child {
+  border-left: 1px solid var(--color-border);
+  border-top-left-radius: var(--radius-sm);
+  border-bottom-left-radius: var(--radius-sm);
+  color: var(--color-text);
+  font-weight: 600;
+}
+
+.rates-table tbody td:nth-child(2),
+.rates-table tbody td:nth-child(3) {
+  text-align: right;
+  color: var(--color-gold);
+  font-weight: 600;
+}
+
+.rates-table tbody td:last-child {
+  border-right: 1px solid var(--color-border);
+  border-top-right-radius: var(--radius-sm);
+  border-bottom-right-radius: var(--radius-sm);
+  color: var(--color-text-muted);
+}
+
+.rates-flower-cell {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .reveal-on-scroll,
   .card-enter,
@@ -1942,6 +2364,11 @@
   .hero-slide,
   .hero-slide-media svg,
   .marquee-track,
+  .wave-ripple,
+  .circular-reveal,
+  .btn--morph,
+  .btn-spinner,
+  .elastic-switch-thumb,
   .wa-fab[data-visible="true"][data-modal-hidden="false"] {
     animation: none !important;
     transition: none !important;
@@ -1950,5 +2377,9 @@
   .reveal-on-scroll {
     opacity: 1;
     transform: none;
+  }
+
+  .wave-ripple {
+    display: none;
   }
 }

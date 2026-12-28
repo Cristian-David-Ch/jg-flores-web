@@ -4,6 +4,7 @@
  */
 
 import { createCareIcon } from './illustrations.js';
+import { attachCircularWave, playCircularReveal } from './microInteractions.js';
 
 export function initCareGuide({ catalog }) {
   const section = document.getElementById('cuidar-flores');
@@ -20,6 +21,7 @@ export function initCareGuide({ catalog }) {
   for (const item of guide.generalSteps || []) {
     const card = document.createElement('article');
     card.className = 'care-step-card';
+    attachCircularWave(card);
 
     const top = document.createElement('div');
     top.className = 'care-step-top';
@@ -121,7 +123,13 @@ export function initCareGuide({ catalog }) {
         tabsBox.querySelectorAll('.care-tab').forEach((btn) => {
           btn.setAttribute('aria-selected', String(btn.id === `care-tab-${activeId}`));
         });
+        const tabRect = tab.getBoundingClientRect();
+        const panelRect = panelBox.getBoundingClientRect();
+        const originX = panelRect.width > 0
+          ? Math.min(Math.max(((tabRect.left + tabRect.width / 2 - panelRect.left) / panelRect.width) * 100, 5), 95)
+          : 50;
         renderPanel(item);
+        playCircularReveal(panelBox, originX.toFixed(1), 8);
       });
       tabsBox.append(tab);
     }

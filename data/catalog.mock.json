@@ -4,13 +4,14 @@
   "isMockData": true,
   "currency": "COP",
   "locale": "es-CO",
-  "notice": "Datos de prueba ficticios — Fase 2. No corresponden a precios, existencias, teléfonos ni sucursales reales.",
+  "notice": "Datos de prueba (precios y sedes ficticias) · Botones de WhatsApp conectados en modo prueba en vivo.",
   "brand": {
     "brandName": "J&G Flores",
     "monogram": "J&G",
     "tagline": "Arreglos florales de autor para celebrar cada momento (texto de prueba)",
     "theme": "obsidian-gold",
-    "whatsappNumber": "573000000000",
+    "whatsappNumber": "573118036209",
+    "whatsappLiveTest": true,
     "whatsappGeneralMessage": "Hola J&G Flores, me gustaría recibir asesoría sobre sus arreglos florales."
   },
   "categories": [
@@ -57,7 +58,7 @@
       "address": "[Dirección de prueba #1 — por definir]",
       "reference": "Punto de referencia pendiente de confirmar",
       "hours": "Lunes a sábado · 8:00 a. m. – 7:00 p. m. (prueba)",
-      "whatsappNumber": "573000000001",
+      "whatsappNumber": "573118036209",
       "deliveryCoverage": "Zona norte y sectores aledaños (dato ficticio)",
       "mapsUrl": "#sucursales",
       "active": true
@@ -71,7 +72,7 @@
       "address": "[Dirección de prueba #2 — por definir]",
       "reference": "Punto de referencia pendiente de confirmar",
       "hours": "Lunes a domingo · 9:00 a. m. – 6:00 p. m. (prueba)",
-      "whatsappNumber": "573000000002",
+      "whatsappNumber": "573118036209",
       "deliveryCoverage": "Zona centro, occidente y cobertura programada (dato ficticio)",
       "mapsUrl": "#sucursales",
       "active": true
