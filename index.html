@@ -20,7 +20,7 @@
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='32' fill='%230B0A09' stroke='%23DFBE6F' stroke-width='3'/%3E%3Ctext x='32' y='40' text-anchor='middle' fill='%23DFBE6F' font-family='Georgia,serif' font-size='22' font-weight='600'%3EJ%26amp%3BG%3C/text%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Jost:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./css/tokens.css" />
   <link rel="stylesheet" href="./css/base.css" />
   <link rel="stylesheet" href="./css/layout.css" />
@@ -36,30 +36,49 @@
     <div class="container">
       <div class="header-inner">
         <a class="brand-link" href="#inicio">
+          <span class="brand-accent-bar" aria-hidden="true"></span>
           <span class="brand-badge" id="brand-monogram" aria-hidden="true">J&amp;G</span>
           <span class="brand-name" id="brand-name">J&amp;G Flores</span>
         </a>
 
         <nav class="desktop-nav" aria-label="Navegación principal">
-          <a href="#catalogo" data-nav-link="catalogo">Catálogo</a>
-          <a href="#armar-ramo" data-nav-link="armar-ramo">Armar mi ramo</a>
-          <a href="#cuidar-flores" data-nav-link="cuidar-flores">Cómo cuidar mis flores</a>
-          <a href="#sucursales" data-nav-link="sucursales">Sucursales</a>
-          <a href="#contacto" data-nav-link="contacto">Contacto</a>
-          <button type="button" class="btn btn--whatsapp btn--compact" id="header-wa-btn">
-            WhatsApp
-          </button>
+          <div class="nav-pill-rail">
+            <a href="#catalogo" data-nav-link="catalogo">Catálogo</a>
+            <a href="#armar-ramo" data-nav-link="armar-ramo">Armar mi ramo</a>
+            <a href="#cuidar-flores" data-nav-link="cuidar-flores">Cómo cuidar mis flores</a>
+            <a href="#sucursales" data-nav-link="sucursales">Sucursales</a>
+            <a href="#contacto" data-nav-link="contacto">Contacto</a>
+          </div>
+          <span class="neu-bezel neu-bezel--pill">
+            <button type="button" class="btn btn--whatsapp btn--compact header-wa-pill" id="header-wa-btn">
+              WhatsApp
+            </button>
+          </span>
         </nav>
 
-        <button
-          type="button"
-          class="menu-toggle"
-          id="menu-toggle"
-          aria-expanded="false"
-          aria-controls="mobile-nav"
-        >
-          Menú
-        </button>
+        <div class="header-mobile-actions">
+          <span class="neu-bezel neu-bezel--pill">
+            <a class="btn btn--primary btn--compact header-quick-pill" href="#armar-ramo">
+              Armar ramo
+            </a>
+          </span>
+          <button
+            type="button"
+            class="menu-toggle menu-toggle--orb"
+            id="menu-toggle"
+            data-open="false"
+            aria-expanded="false"
+            aria-controls="mobile-nav"
+            aria-label="Abrir menú"
+          >
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path class="menu-line menu-line--top" d="M4 7H20" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" />
+              <path class="menu-line menu-line--mid" d="M4 12H20" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" />
+              <path class="menu-line menu-line--bot" d="M4 17H20" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" />
+            </svg>
+            <span class="sr-only" id="menu-toggle-label">Abrir menú</span>
+          </button>
+        </div>
       </div>
 
       <nav class="mobile-nav" id="mobile-nav" data-open="false" aria-label="Menú móvil">
@@ -90,11 +109,19 @@
             Preparando catálogo y disponibilidad...
           </p>
           <div class="hero-actions">
-            <a class="btn btn--primary" href="#catalogo">Explorar catálogo</a>
-            <a class="btn btn--secondary" href="#armar-ramo">Armar mi ramo</a>
-            <button type="button" class="btn btn--whatsapp" id="hero-wa-btn">
-              Pedir por WhatsApp
-            </button>
+            <div class="hero-pills-pair">
+              <span class="neu-bezel neu-bezel--pill">
+                <a class="btn btn--primary hero-pill-btn" href="#catalogo">Explorar catálogo</a>
+              </span>
+              <span class="neu-bezel neu-bezel--pill">
+                <a class="btn btn--secondary hero-pill-btn" href="#armar-ramo">Armar mi ramo</a>
+              </span>
+            </div>
+            <span class="neu-bezel neu-bezel--pill hero-wa-bezel">
+              <button type="button" class="btn btn--whatsapp hero-pill-btn" id="hero-wa-btn">
+                Pedir por WhatsApp
+              </button>
+            </span>
           </div>
         </div>
 
@@ -527,7 +554,42 @@
     </div>
   </footer>
 
-  <!-- Botón flotante discreto (en móvil aparece solo tras hacer scroll fuera de la portada) -->
+  <!-- Dock inferior flotante móvil (< 768px) inspirado en referencia neumórfica -->
+  <nav class="mobile-dock" id="mobile-dock" aria-label="Navegación rápida móvil" data-modal-hidden="false">
+    <a class="dock-item" href="#inicio" data-nav-link="inicio">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="M4 10.5L12 4L20 10.5V19C20 19.55 19.55 20 19 20H14.5V14.5H9.5V20H5C4.45 20 4 19.55 4 19V10.5Z" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" />
+      </svg>
+      <span>Inicio</span>
+    </a>
+    <a class="dock-item" href="#catalogo" data-nav-link="catalogo">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <rect x="4" y="4" width="6.5" height="6.5" rx="1.5" stroke="currentColor" stroke-width="1.75" />
+        <rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5" stroke="currentColor" stroke-width="1.75" />
+        <rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5" stroke="currentColor" stroke-width="1.75" />
+        <rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5" stroke="currentColor" stroke-width="1.75" />
+      </svg>
+      <span>Catálogo</span>
+    </a>
+    <div class="dock-center-slot">
+      <button type="button" class="dock-center-btn" id="dock-wa-btn" aria-label="Consultar por WhatsApp"></button>
+    </div>
+    <a class="dock-item" href="#armar-ramo" data-nav-link="armar-ramo">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="M12 3.5L14.4 9.1L20.5 9.6L15.9 13.6L17.3 19.5L12 16.3L6.7 19.5L8.1 13.6L3.5 9.6L9.6 9.1L12 3.5Z" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" />
+      </svg>
+      <span>Armar</span>
+    </a>
+    <a class="dock-item" href="#sucursales" data-nav-link="sucursales">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="M12 21C12 21 18.5 14.8 18.5 10C18.5 6.41 15.59 3.5 12 3.5C8.41 3.5 5.5 6.41 5.5 10C5.5 14.8 12 21 12 21Z" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" />
+        <circle cx="12" cy="10" r="2.4" stroke="currentColor" stroke-width="1.75" />
+      </svg>
+      <span>Sedes</span>
+    </a>
+  </nav>
+
+  <!-- Botón flotante discreto (escritorio y tableta; en móvil se integra en el dock) -->
   <button
     type="button"
     class="wa-fab"

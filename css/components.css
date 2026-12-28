@@ -250,20 +250,29 @@
   display: flex;
   flex-direction: column;
   height: 100%;
+  background-color: var(--color-surface);
   opacity: 0;
+  visibility: hidden;
+  z-index: 1;
   transform: translateX(18px);
   pointer-events: none;
   position: absolute;
   inset: 0;
   transition: opacity var(--duration-slow) var(--ease-fluid),
-              transform var(--duration-slow) var(--ease-fluid);
+              transform var(--duration-slow) var(--ease-fluid),
+              visibility 0s linear var(--duration-slow);
 }
 
 .hero-slide[data-active="true"] {
   opacity: 1;
+  visibility: visible;
+  z-index: 2;
   transform: translateX(0);
   pointer-events: auto;
   position: relative;
+  transition: opacity var(--duration-slow) var(--ease-fluid),
+              transform var(--duration-slow) var(--ease-fluid),
+              visibility 0s linear 0s;
 }
 
 .hero-slide-media {
@@ -515,6 +524,7 @@
 @media (min-width: 720px) {
   .toolbar-top {
     flex-direction: row;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
   }
@@ -526,6 +536,8 @@
   align-items: center;
   width: 100%;
   max-width: 34rem;
+  flex: 1 1 16rem;
+  min-width: 0;
 }
 
 .search-icon {
@@ -1987,8 +1999,10 @@
 @media (min-width: 720px) {
   .toolbar-controls {
     flex-direction: row;
+    flex-wrap: wrap;
     align-items: center;
     gap: var(--space-4);
+    max-width: 100%;
   }
 }
 
@@ -2898,6 +2912,269 @@
   }
 }
 
+/* === v0.5.1 — Header Neumórfico, Diseño Móvil con Dock y Tipografía Refinada === */
+
+/* Marcos biselados neumórficos (eco elegante de la referencia móvil) */
+.neu-bezel {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px;
+  border-radius: var(--radius-pill);
+  background-color: var(--color-surface);
+  border: 1px solid rgba(226, 195, 116, 0.14);
+  box-shadow: var(--neu-bezel);
+}
+
+.neu-bezel--pill .btn {
+  border-radius: var(--radius-pill);
+}
+
+.header-wa-pill {
+  min-height: 2.55rem;
+  padding: 0.45rem 1.05rem;
+}
+
+.header-mobile-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-shrink: 0;
+}
+
+@media (min-width: 1120px) {
+  .header-mobile-actions {
+    display: none;
+  }
+}
+
+.header-quick-pill {
+  min-height: 2.4rem;
+  padding: 0.35rem 0.85rem;
+  font-size: 0.82rem;
+  white-space: nowrap;
+}
+
+.menu-toggle--orb {
+  width: 2.85rem;
+  height: 2.85rem;
+  min-height: 2.85rem;
+  padding: 0;
+  border-radius: var(--radius-pill);
+  border: 1px solid rgba(226, 195, 116, 0.28);
+  background-color: var(--color-surface-elevated);
+  color: var(--color-gold);
+  box-shadow: var(--neu-raised-sm);
+  flex-shrink: 0;
+}
+
+.menu-toggle--orb .menu-line {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 220ms var(--ease-fluid), opacity 180ms ease;
+}
+
+.menu-toggle--orb[data-open="true"] {
+  box-shadow: var(--neu-pressed);
+}
+
+.menu-toggle--orb[data-open="true"] .menu-line--top {
+  transform: translateY(5px) rotate(45deg);
+}
+
+.menu-toggle--orb[data-open="true"] .menu-line--mid {
+  opacity: 0;
+}
+
+.menu-toggle--orb[data-open="true"] .menu-line--bot {
+  transform: translateY(-5px) rotate(-45deg);
+}
+
+/* Botones píldora gemelos bajo la portada en móvil */
+.hero-actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.hero-pills-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.7rem;
+}
+
+.hero-pills-pair .neu-bezel,
+.hero-pills-pair .hero-pill-btn,
+.hero-wa-bezel,
+.hero-wa-bezel .hero-pill-btn {
+  width: 100%;
+}
+
+.hero-pill-btn {
+  min-height: 2.85rem;
+  padding: 0.65rem 0.9rem;
+  font-size: 0.92rem;
+  white-space: nowrap;
+}
+
+@media (min-width: 640px) {
+  .hero-actions {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .hero-pills-pair {
+    display: contents;
+  }
+
+  .hero-pills-pair .neu-bezel,
+  .hero-pills-pair .hero-pill-btn,
+  .hero-wa-bezel,
+  .hero-wa-bezel .hero-pill-btn {
+    width: auto;
+  }
+
+  .hero-pill-btn {
+    padding: 0.7rem 1.3rem;
+    font-size: var(--font-size-sm);
+  }
+}
+
+.hero-slider {
+  border-radius: 24px;
+}
+
+/* Dock inferior flotante móvil (< 768px) con botón central elevado */
+.mobile-dock {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 45;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.45rem 0.5rem calc(0.45rem + env(safe-area-inset-bottom, 0px));
+  background-color: color-mix(in srgb, var(--color-surface) 97%, transparent);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-top: 1px solid rgba(226, 195, 116, 0.18);
+  border-radius: 24px 24px 0 0;
+  box-shadow: var(--neu-dock);
+  transition: transform var(--duration-base) var(--ease-fluid),
+              opacity var(--duration-base) var(--ease-fluid);
+}
+
+.mobile-dock[data-modal-hidden="true"] {
+  opacity: 0;
+  transform: translateY(110%);
+  pointer-events: none;
+}
+
+@media (min-width: 768px) {
+  .mobile-dock {
+    display: none;
+  }
+}
+
+.dock-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.2rem;
+  min-height: 2.95rem;
+  padding: 0.3rem 0.2rem;
+  border-radius: var(--radius-md);
+  color: var(--color-text-muted);
+  text-decoration: none;
+  font-size: 0.72rem;
+  font-weight: 500;
+  line-height: 1.1;
+  transition: color var(--duration-fast) var(--ease-smooth),
+              background-color var(--duration-fast) var(--ease-smooth),
+              box-shadow var(--duration-fast) var(--ease-smooth);
+}
+
+.dock-item:hover,
+.dock-item[aria-current="location"] {
+  color: var(--color-gold);
+  background-color: var(--color-surface-elevated);
+  box-shadow: var(--neu-inset-sm);
+}
+
+.dock-center-slot {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-inline: 0.35rem;
+}
+
+.dock-center-btn {
+  appearance: none;
+  width: 3.75rem;
+  height: 3.75rem;
+  margin-top: -1.65rem;
+  border-radius: var(--radius-pill);
+  border: 3px solid var(--color-bg);
+  background: linear-gradient(145deg, #1A8754, var(--color-whatsapp-bg));
+  color: var(--color-on-whatsapp);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  box-shadow: 0 10px 26px rgba(20, 108, 67, 0.55), 0 0 0 1px rgba(226, 195, 116, 0.42), var(--neu-raised);
+  transition: transform var(--duration-fast) var(--ease-fluid),
+              background var(--duration-fast) var(--ease-smooth);
+}
+
+.dock-center-btn:active {
+  transform: scale(0.95);
+}
+
+.dock-center-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+@media (max-width: 767px) {
+  .wa-fab {
+    display: none;
+  }
+
+  .product-card,
+  .branch-card,
+  .policy-card,
+  .rates-card {
+    border-radius: 22px;
+  }
+}
+
+/* Refinamiento tipográfico para Cormorant Garamond + Jost */
+.hero-title {
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+
+.section-title,
+.product-title,
+.branch-title,
+.quote-title,
+.modal-title,
+.care-panel-header h3,
+.rates-card-head h4,
+.policy-card h3 {
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.hero-lead,
+.section-desc,
+.product-summary {
+  letter-spacing: 0.005em;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .reveal-on-scroll,
   .card-enter,
@@ -2911,6 +3188,9 @@
   .btn-spinner,
   .elastic-switch-thumb,
   .loading-skeleton,
+  .mobile-dock,
+  .dock-center-btn,
+  .menu-toggle--orb .menu-line,
   .wa-fab[data-visible="true"][data-modal-hidden="false"] {
     animation: none !important;
     transition: none !important;

@@ -5,7 +5,9 @@
 
 export function initNavigation() {
   const menuToggle = document.getElementById('menu-toggle');
+  const menuToggleLabel = document.getElementById('menu-toggle-label');
   const mobileNav = document.getElementById('mobile-nav');
+  const mobileDock = document.getElementById('mobile-dock');
   const fab = document.getElementById('fab-wa-btn');
   const hero = document.getElementById('inicio');
   const navLinks = [...document.querySelectorAll('[data-nav-link]')];
@@ -17,7 +19,11 @@ export function initNavigation() {
   function setMenuOpen(open) {
     mobileNav.setAttribute('data-open', String(open));
     menuToggle.setAttribute('aria-expanded', String(open));
-    menuToggle.textContent = open ? 'Cerrar' : 'Menú';
+    menuToggle.setAttribute('data-open', String(open));
+    menuToggle.setAttribute('aria-label', open ? 'Cerrar menú' : 'Abrir menú');
+    if (menuToggleLabel) {
+      menuToggleLabel.textContent = open ? 'Cerrar menú' : 'Abrir menú';
+    }
   }
 
   function updateFabVisibility() {
@@ -29,6 +35,14 @@ export function initNavigation() {
     fab.setAttribute('data-modal-hidden', String(isModalHidden));
     fab.setAttribute('aria-hidden', String(!effectiveVisible));
     fab.tabIndex = effectiveVisible ? 0 : -1;
+
+    if (mobileDock) {
+      mobileDock.setAttribute('data-modal-hidden', String(isModalHidden));
+      mobileDock.setAttribute('aria-hidden', String(isModalHidden));
+      mobileDock.querySelectorAll('a, button').forEach((el) => {
+        el.tabIndex = isModalHidden ? -1 : 0;
+      });
+    }
   }
 
   menuToggle.addEventListener('click', () => {
@@ -78,8 +92,9 @@ export function initNavigation() {
     window.addEventListener('resize', updateFabVisibility, { passive: true });
   }
 
-  // Resaltado discreto de la sección activa en navegación
+  // Resaltado discreto de la sección activa en navegación y dock móvil
   const sectionIds = [
+    'inicio',
     'colecciones',
     'catalogo',
     'armar-ramo',

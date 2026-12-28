@@ -33,6 +33,7 @@ const GENERAL_WA_BUTTON_IDS = [
   'hero-wa-btn',
   'contact-wa-btn',
   'fab-wa-btn',
+  'dock-wa-btn',
 ];
 
 function createNotifier() {
@@ -176,6 +177,11 @@ async function init() {
   const fab = document.getElementById('fab-wa-btn');
   if (fab) {
     fab.replaceChildren(createWhatsAppIcon(26));
+  }
+
+  const dockWaBtn = document.getElementById('dock-wa-btn');
+  if (dockWaBtn) {
+    dockWaBtn.replaceChildren(createWhatsAppIcon(26));
   }
 
   async function bootstrap() {

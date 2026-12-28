@@ -222,6 +222,9 @@ export function initHeroSlider({ catalog, onConsultProduct, onExploreCategory })
       const active = idx === current;
       el.setAttribute('data-active', String(active));
       el.setAttribute('aria-hidden', String(!active));
+      if (!active) {
+        el.classList.remove('circular-reveal');
+      }
       el.querySelectorAll('button').forEach((btn) => {
         btn.tabIndex = active ? 0 : -1;
       });
