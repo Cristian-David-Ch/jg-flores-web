@@ -304,6 +304,15 @@ export function initCatalogView({
     summary.className = 'product-summary';
     summary.textContent = product.shortDescription;
 
+    const clarityLine = document.createElement('p');
+    clarityLine.className = 'product-clarity-line';
+    const cleanIncludes = Array.isArray(product.includes)
+      ? product.includes.map((item) => String(item ?? '').trim()).filter(Boolean)
+      : [];
+    const firstInclude = cleanIncludes[0] || 'Presentación y tarjeta';
+    const extraCount = cleanIncludes.length > 1 ? ` (+${cleanIncludes.length - 1})` : '';
+    clarityLine.textContent = `Incluye ${firstInclude}${extraCount} · Domicilio según zona · Recoger $0`;
+
     const footer = document.createElement('div');
     footer.className = 'product-footer';
 
@@ -323,7 +332,7 @@ export function initCatalogView({
     const orderBtn = document.createElement('button');
     orderBtn.type = 'button';
     orderBtn.className = 'btn btn--whatsapp btn--compact';
-    orderBtn.textContent = 'Pedir';
+    orderBtn.textContent = 'Pedir por WhatsApp';
     orderBtn.disabled = !canOrderWhatsApp;
     orderBtn.setAttribute('aria-disabled', String(!canOrderWhatsApp));
     createMorphButton(orderBtn);
@@ -333,7 +342,7 @@ export function initCatalogView({
 
     actions.append(detailBtn, orderBtn);
     footer.append(price, actions);
-    body.append(metaRow, title, summary, footer);
+    body.append(metaRow, title, summary, clarityLine, footer);
     card.append(media, body);
     return card;
   }

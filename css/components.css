@@ -3205,3 +3205,169 @@
     display: none;
   }
 }
+
+/* === Mejora UX Fase 11: Claridad de compra y conversión hacia WhatsApp === */
+.order-flow-strip {
+  padding-block: var(--space-8) var(--space-4);
+}
+
+.order-flow-head {
+  margin-bottom: var(--space-5);
+}
+
+.order-flow-title {
+  margin: 0 0 var(--space-2);
+  font-family: var(--font-display);
+  font-size: clamp(1.55rem, 1.3rem + 1vw, 2.2rem);
+  font-weight: 600;
+  line-height: var(--line-height-heading);
+  color: var(--color-text);
+}
+
+.order-flow-steps {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-4);
+}
+
+@media (min-width: 768px) {
+  .order-flow-steps {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.order-flow-step {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border-radius: var(--radius-card);
+  border: 1px solid var(--color-border);
+  background-color: var(--color-surface);
+  box-shadow: var(--neu-raised-sm);
+}
+
+.order-flow-num {
+  flex: 0 0 auto;
+  width: 2rem;
+  height: 2rem;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--color-border-strong);
+  background-color: var(--color-surface-elevated);
+  color: var(--color-gold);
+  font-weight: 700;
+  font-size: var(--font-size-xs);
+  display: grid;
+  place-items: center;
+  box-shadow: var(--neu-inset-sm);
+}
+
+.order-flow-step h3 {
+  margin: 0 0 0.25rem;
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.order-flow-step p {
+  margin: 0;
+  font-size: var(--font-size-xs);
+  line-height: 1.48;
+  color: var(--color-text-muted);
+}
+
+.order-flow-coverage {
+  margin: var(--space-4) 0 0;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border);
+  background-color: var(--color-surface-elevated);
+  box-shadow: var(--neu-inset-sm);
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+}
+
+.product-clarity-line {
+  margin: 0;
+  padding: 0.4rem 0.65rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-border);
+  background-color: var(--color-surface-elevated);
+  font-size: 0.875rem;
+  line-height: 1.38;
+  color: var(--color-text-muted);
+}
+
+.builder-progress-bar {
+  position: sticky;
+  top: 4.5rem;
+  z-index: 8;
+}
+
+.builder-progress-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.order-clarity-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border);
+  background-color: var(--color-surface-elevated);
+  box-shadow: var(--neu-inset-sm);
+}
+
+.order-clarity-card--compact {
+  padding: var(--space-3);
+  gap: var(--space-2);
+  background-color: var(--color-surface);
+}
+
+.order-clarity-row {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.order-clarity-row strong {
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+  color: var(--color-gold);
+}
+
+.order-clarity-row p {
+  margin: 0;
+  font-size: var(--font-size-xs);
+  line-height: 1.45;
+  color: var(--color-text-muted);
+}
+
+.order-clarity-inline {
+  margin: 0;
+  padding: var(--space-3);
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-border);
+  background-color: var(--color-surface-elevated);
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+}
+
+.modal-cta-hint {
+  margin: 0;
+  font-size: var(--font-size-xs);
+  line-height: 1.45;
+  color: var(--color-text-muted);
+}
+
+@media (min-width: 640px) {
+  .modal-order-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: end;
+  }
+}
+

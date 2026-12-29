@@ -98,7 +98,7 @@ export async function loadCatalog(sourceUrl = './data/catalog.mock.json', fetchI
     throw new Error('No hay una implementación de fetch disponible.');
   }
 
-  const response = await fetchImpl(sourceUrl);
+  const response = await fetchImpl(sourceUrl, { cache: 'no-cache' });
   if (!response.ok) {
     throw new Error(`No se pudo obtener el catálogo (HTTP ${response.status}).`);
   }
@@ -400,3 +400,77 @@ export function buildBranchWhatsAppPayload(catalog, branch) {
     url: buildWhatsAppUrl({ number, message }),
   };
 }
+
+/**
+ * Construye un resumen estructurado y legible sobre lo que incluye el precio,
+ * el costo de domicilio, la cobertura por sucursal y qué debe confirmar la tienda
+ * al continuar la compra por WhatsApp.
+ */
+export function buildOrderClaritySummary(
+  catalog,
+  { deliveryType = 'domicilio', branchIds = null, selectedBranchId = '', productIncludes = [] } = {}
+) {
+  const activeBranches = getBranches(catalog);
+  const filteredBranches = Array.isArray(branchIds) && branchIds.length > 0
+    ? activeBranches.filter((b) => branchIds.includes(b.id))
+    : activeBranches;
+  const relevantBranches = filteredBranches.length > 0 ? filteredBranches : activeBranches;
+  const selectedBranch = selectedBranchId
+    ? relevantBranches.find((b) => b.id === selectedBranchId) || activeBranches.find((b) => b.id === selectedBranchId) || null
+    : relevantBranches[0] || null;
+
+  const modes = getDeliveryModes(catalog);
+  const cleanType = String(deliveryType || 'domicilio').trim();
+  const modeInfo = modes.find((m) => m.id === cleanType) || null;
+
+  const cleanIncludes = Array.isArray(productIncludes)
+    ? productIncludes.map((item) => String(item ?? '').trim()).filter(Boolean)
+    : [];
+
+  let includesText;
+  if (cleanIncludes.length > 0) {
+    const preview = cleanIncludes.slice(0, 2).join(', ');
+    const restCount = cleanIncludes.length - 2;
+    const extraSuffix = restCount > 0 ? ` (+${restCount} más)` : '';
+    const hasCardMention = cleanIncludes.some((item) => /tarjeta|dedicatoria/i.test(item));
+    includesText = `Incluye: ${preview}${extraSuffix}.${hasCardMention ? '' : ' Tarjeta dedicatoria sin costo.'}`;
+  } else {
+    includesText = 'Incluye el arreglo seleccionado, presentación y tarjeta dedicatoria según detalle.';
+  }
+
+  let deliveryCostText;
+  if (cleanType === 'recoger') {
+    const branchDetails = selectedBranch
+      ? ` (${selectedBranch.name}${selectedBranch.hours ? ` · ${selectedBranch.hours}` : ''})`
+      : '';
+    deliveryCostText = `Recoger en sede: $ 0 COP de domicilio${branchDetails}.`;
+  } else {
+    deliveryCostText = modeInfo?.note
+      ? `Domicilio no incluido en el subtotal: ${modeInfo.note}.`
+      : 'Domicilio no incluido en el subtotal: valor según zona confirmado por WhatsApp.';
+  }
+
+  const coverageList = [
+    ...new Set(
+      relevantBranches
+        .map((b) => String(b.deliveryCoverage || '').trim())
+        .filter(Boolean)
+    ),
+  ];
+  const coverageText = coverageList.length > 0
+    ? coverageList.join(' · ')
+    : 'Consulta cobertura por WhatsApp según barrio o sector.';
+
+  return {
+    deliveryType: cleanType,
+    includesText,
+    deliveryCostText,
+    coverageText,
+    storeConfirmsItems: [
+      'Disponibilidad de flor fresca del día',
+      'Costo exacto de domicilio según zona (si aplica)',
+      'Franja horaria y medio de pago antes de elaborar',
+    ],
+  };
+}
+

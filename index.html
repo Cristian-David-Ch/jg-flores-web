@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="es" data-theme="obsidian-gold" data-app-env="pilot" data-catalog-url="./data/catalog.mock.json">
+<html lang="es" data-theme="botanical-editorial" data-app-env="pilot" data-catalog-url="./data/catalog.mock.json">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -16,20 +16,24 @@
   <meta property="og:url" content="https://cristian-david-ch.github.io/jg-flores-web/" />
   <meta property="og:image" content="https://images.pexels.com/photos/30767993/pexels-photo-30767993.jpeg?auto=compress&cs=tinysrgb&w=960&h=720&fit=crop" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="theme-color" content="#141312" />
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='32' fill='%230B0A09' stroke='%23DFBE6F' stroke-width='3'/%3E%3Ctext x='32' y='40' text-anchor='middle' fill='%23DFBE6F' font-family='Georgia,serif' font-size='22' font-weight='600'%3EJ%26amp%3BG%3C/text%3E%3C/svg%3E" />
+  <meta name="theme-color" content="#283c32" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='32' fill='%23f5f1e8' stroke='%23a78b58' stroke-width='3'/%3E%3Ctext x='32' y='40' text-anchor='middle' fill='%23283c32' font-family='Georgia,serif' font-size='22' font-weight='600'%3EJ%26amp%3BG%3C/text%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Jost:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;1,500&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./css/tokens.css" />
   <link rel="stylesheet" href="./css/base.css" />
   <link rel="stylesheet" href="./css/layout.css" />
   <link rel="stylesheet" href="./css/components.css" />
+  <link rel="stylesheet" href="./css/editorial.css" />
 </head>
 <body>
   <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
   <a class="skip-link" href="#contenido-principal">Saltar al contenido principal</a>
 
+  <div class="top-note" aria-label="Información del estudio">
+    Hecho a mano · Entregas el mismo día según disponibilidad · Atención directa por WhatsApp
+  </div>
   <div class="mock-banner" id="mock-banner" hidden></div>
 
   <header class="site-header" data-scrolled="false">
@@ -38,20 +42,22 @@
         <a class="brand-link" href="#inicio">
           <span class="brand-accent-bar" aria-hidden="true"></span>
           <span class="brand-badge" id="brand-monogram" aria-hidden="true">J&amp;G</span>
-          <span class="brand-name" id="brand-name">J&amp;G Flores</span>
+          <span class="brand-text-wrap">
+            <span class="brand-name" id="brand-name">J&amp;G Flores</span>
+            <span class="brand-sub">Estudio floral</span>
+          </span>
         </a>
 
         <nav class="desktop-nav" aria-label="Navegación principal">
           <div class="nav-pill-rail">
-            <a href="#catalogo" data-nav-link="catalogo">Catálogo</a>
+            <a href="#catalogo" data-nav-link="catalogo">Colección</a>
             <a href="#armar-ramo" data-nav-link="armar-ramo">Armar mi ramo</a>
-            <a href="#cuidar-flores" data-nav-link="cuidar-flores">Cómo cuidar mis flores</a>
+            <a href="#cuidar-flores" data-nav-link="cuidar-flores">Cuidados</a>
             <a href="#sucursales" data-nav-link="sucursales">Sucursales</a>
-            <a href="#contacto" data-nav-link="contacto">Contacto</a>
           </div>
           <span class="neu-bezel neu-bezel--pill">
-            <button type="button" class="btn btn--whatsapp btn--compact header-wa-pill" id="header-wa-btn">
-              WhatsApp
+            <button type="button" class="btn btn--primary btn--compact header-wa-pill" id="header-wa-btn">
+              Consultar <span class="editorial-arrow" aria-hidden="true">↗</span>
             </button>
           </span>
         </nav>
@@ -86,7 +92,7 @@
         <a href="#catalogo" data-nav-link="catalogo">Catálogo</a>
         <a href="#armar-ramo" data-nav-link="armar-ramo">Armar mi ramo</a>
         <a href="#cuidar-flores" data-nav-link="cuidar-flores">Cómo cuidar mis flores</a>
-        <a href="#nosotros" data-nav-link="nosotros">Nosotros</a>
+        <a href="#nosotros" data-nav-link="nosotros">Nuestro oficio</a>
         <a href="#politicas-faq" data-nav-link="politicas-faq">Entregas y FAQ</a>
         <a href="#sucursales" data-nav-link="sucursales">Sucursales</a>
         <a href="#contacto" data-nav-link="contacto">Contacto</a>
@@ -103,7 +109,8 @@
     <!-- 1. Portada editorial + Hero Slider interactivo -->
     <section class="hero" id="inicio">
       <div class="container hero-grid">
-        <div>
+        <div class="hero-copy-block">
+          <p class="hero-eyebrow">Flores con intención · Estudio floral</p>
           <h1 class="hero-title" id="hero-title">J&amp;G Flores</h1>
           <p class="hero-lead" id="hero-tagline">
             Preparando catálogo y disponibilidad...
@@ -111,17 +118,19 @@
           <div class="hero-actions">
             <div class="hero-pills-pair">
               <span class="neu-bezel neu-bezel--pill">
-                <a class="btn btn--primary hero-pill-btn" href="#catalogo">Explorar catálogo</a>
+                <a class="btn btn--primary hero-pill-btn" href="#catalogo">Explorar arreglos <span class="editorial-arrow" aria-hidden="true">↗</span></a>
               </span>
               <span class="neu-bezel neu-bezel--pill">
                 <a class="btn btn--secondary hero-pill-btn" href="#armar-ramo">Armar mi ramo</a>
               </span>
             </div>
-            <span class="neu-bezel neu-bezel--pill hero-wa-bezel">
-              <button type="button" class="btn btn--whatsapp hero-pill-btn" id="hero-wa-btn">
-                Pedir por WhatsApp
-              </button>
-            </span>
+            <button type="button" class="hero-text-wa" id="hero-wa-btn">
+              Asesoría directa por WhatsApp <span aria-hidden="true">↗</span>
+            </button>
+          </div>
+          <div class="hero-proof">
+            <span class="hero-proof-mark" aria-hidden="true">✳</span>
+            <span>Preparados a mano, uno por uno<br />Atención cercana en cada pedido</span>
           </div>
         </div>
 
@@ -141,20 +150,17 @@
       </div>
     </section>
 
-    <!-- Cinta continua animada (se pausa al pasar cursor o enfocar) -->
-    <div class="trust-marquee" aria-label="Beneficios principales">
+    <!-- Franja serif editorial de servicios (estática, sin distracción) -->
+    <div class="trust-marquee editorial-ticker" aria-label="Beneficios principales">
       <div class="marquee-track">
         <div class="marquee-group">
-          <span class="marquee-item"><span class="marquee-dot" aria-hidden="true"></span>Arreglos florales de autor</span>
-          <span class="marquee-item"><span class="marquee-dot" aria-hidden="true"></span>Atención directa por WhatsApp</span>
-          <span class="marquee-item"><span class="marquee-dot" aria-hidden="true"></span><span id="marquee-branches-primary">Cobertura por sucursales</span></span>
-          <span class="marquee-item"><span class="marquee-dot" aria-hidden="true"></span>Diseños personalizados para cada ocasión</span>
+          <span class="marquee-item"><span class="marquee-dot" aria-hidden="true">✳</span>Diseño floral de autor</span>
+          <span class="marquee-item"><span class="marquee-dot" aria-hidden="true">✳</span>Arreglos hechos a mano</span>
+          <span class="marquee-item"><span class="marquee-dot" aria-hidden="true">✳</span><span id="marquee-branches-primary">Cobertura por sucursales</span></span>
+          <span class="marquee-item"><span class="marquee-dot" aria-hidden="true">✳</span>Asesoría directa</span>
         </div>
-        <div class="marquee-group" aria-hidden="true">
-          <span class="marquee-item"><span class="marquee-dot"></span>Arreglos florales de autor</span>
-          <span class="marquee-item"><span class="marquee-dot"></span>Atención directa por WhatsApp</span>
-          <span class="marquee-item"><span class="marquee-dot"></span><span id="marquee-branches-clone">Cobertura por sucursales</span></span>
-          <span class="marquee-item"><span class="marquee-dot"></span>Diseños personalizados para cada ocasión</span>
+        <div class="marquee-group marquee-group--clone" aria-hidden="true">
+          <span class="marquee-item"><span class="marquee-dot">✳</span><span id="marquee-branches-clone">Cobertura por sucursales</span></span>
         </div>
       </div>
     </div>
@@ -174,6 +180,40 @@
         <div class="collections-wrapper">
           <div class="collections-track" id="collections-track" role="group" aria-label="Colecciones florales"></div>
         </div>
+      </div>
+    </section>
+
+    <!-- 2b. Cómo funciona tu pedido (flujo claro hacia WhatsApp, sin checkout) -->
+    <section class="section order-flow-strip reveal-on-scroll" id="como-pedir" aria-labelledby="como-pedir-title">
+      <div class="container">
+        <div class="order-flow-head">
+          <h2 class="order-flow-title" id="como-pedir-title">Cómo funciona tu pedido (sin checkout ni formularios largos)</h2>
+          <p class="section-desc">Elige tu diseño, revisa lo que incluye y cierra los detalles en una conversación directa por WhatsApp.</p>
+        </div>
+        <div class="order-flow-steps">
+          <article class="order-flow-step">
+            <span class="order-flow-num tabular" aria-hidden="true">1</span>
+            <div>
+              <h3>Elige o arma tu arreglo</h3>
+              <p>Revisa el precio en COP y qué incluye cada diseño o ramo personalizado.</p>
+            </div>
+          </article>
+          <article class="order-flow-step">
+            <span class="order-flow-num tabular" aria-hidden="true">2</span>
+            <div>
+              <h3>Envía tu resumen por WhatsApp</h3>
+              <p>El mensaje se prellena solo con producto, entrega, sucursal y fecha.</p>
+            </div>
+          </article>
+          <article class="order-flow-step">
+            <span class="order-flow-num tabular" aria-hidden="true">3</span>
+            <div>
+              <h3>La tienda confirma contigo</h3>
+              <p>Validamos flor del día, tarifa exacta de domicilio y medio de pago antes de elaborar.</p>
+            </div>
+          </article>
+        </div>
+        <p class="order-flow-coverage" id="order-flow-coverage">Cargando modalidades de entrega y cobertura…</p>
       </div>
     </section>
 
@@ -262,7 +302,10 @@
 
         <div class="builder-progress-bar" id="builder-progress-bar" aria-live="polite">
           <span class="tabular" id="builder-progress-text">Preparando opciones del configurador...</span>
-          <a class="btn btn--secondary btn--compact" href="#builder-summary-panel">Ver resumen</a>
+          <div class="builder-progress-actions">
+            <a class="btn btn--secondary btn--compact" href="#builder-summary-panel">Ver resumen</a>
+            <button type="button" class="btn btn--whatsapp btn--compact" id="builder-bar-wa-btn">Enviar por WhatsApp</button>
+          </div>
         </div>
 
         <div class="builder-layout">
@@ -384,18 +427,30 @@
               <strong class="summary-total tabular" id="builder-total" aria-live="polite">—</strong>
             </div>
 
-            <p class="summary-note">
-              Precios de referencia en COP sujetos a disponibilidad de flor de temporada. El domicilio (si aplica) se confirma por WhatsApp.
-            </p>
+            <div class="order-clarity-card" id="builder-clarity-box" aria-label="Información de precio y entrega">
+              <div class="order-clarity-row">
+                <strong>Qué incluye el precio</strong>
+                <p id="builder-includes-clarity">Incluye flores seleccionadas, follaje, presentación y armado en COP.</p>
+              </div>
+              <div class="order-clarity-row">
+                <strong>Domicilio y cobertura</strong>
+                <p id="builder-delivery-clarity">El domicilio (si aplica) se confirma por WhatsApp según zona.</p>
+              </div>
+              <div class="order-clarity-row">
+                <strong>Qué confirma la tienda</strong>
+                <p id="builder-store-confirms">Disponibilidad de flor del día, tarifa exacta de domicilio y pago antes de elaborar.</p>
+              </div>
+            </div>
 
             <div class="summary-actions">
-              <button type="button" class="btn btn--primary" id="builder-generate-btn">
-                Generar cotización
-              </button>
               <button type="button" class="btn btn--whatsapp" id="builder-wa-btn">
-                Cotizar por WhatsApp
+                Enviar pedido por WhatsApp
+              </button>
+              <button type="button" class="btn btn--secondary" id="builder-generate-btn">
+                Generar código de cotización
               </button>
             </div>
+            <p class="modal-cta-hint">Paso final: se abrirá WhatsApp con tu resumen prellenado. Sin pago en línea.</p>
           </aside>
         </div>
 
@@ -419,6 +474,8 @@
             <span>Total estimado de cotización</span>
             <strong class="summary-total tabular" id="quote-total">$ 0 COP</strong>
           </div>
+
+          <p class="order-clarity-inline" id="quote-clarity-note">Paso final: envía este código por WhatsApp para confirmar flor disponible, domicilio exacto y medio de pago.</p>
 
           <div class="quote-actions">
             <button type="button" class="btn btn--whatsapp" id="quote-wa-btn">
@@ -462,14 +519,15 @@
       </div>
     </section>
 
-    <!-- 6. Propuesta de valor -->
-    <section class="section reveal-on-scroll" id="nosotros">
+    <!-- 6. Propuesta de valor (franja verde botánico editorial) -->
+    <section class="section craft-section reveal-on-scroll" id="nosotros">
       <div class="container">
-        <div class="section-header">
+        <div class="section-header craft-header">
           <div>
-            <h2 class="section-title">Nuestra propuesta</h2>
+            <p class="section-kicker">Nuestro oficio</p>
+            <h2 class="section-title">Elegimos cada flor como si fuera para alguien nuestro.</h2>
             <p class="section-desc">
-              Diseño cuidado, atención cercana y coordinación ágil desde nuestras sedes.
+              Composiciones frescas hechas a mano, atención cercana y coordinación ágil desde nuestras sedes. Cuéntanos la ocasión y el presupuesto: te ayudamos a decirlo con flores.
             </p>
           </div>
         </div>
@@ -637,6 +695,10 @@
             <label class="field-label" for="modal-delivery-type">Entrega</label>
             <select id="modal-delivery-type" class="builder-select"></select>
           </div>
+          <div class="field-group" id="modal-branch-field">
+            <label class="field-label" for="modal-branch">Sucursal preferida</label>
+            <select id="modal-branch" class="builder-select"></select>
+          </div>
           <div class="field-group">
             <label class="field-label" for="modal-delivery-date">Fecha deseada</label>
             <input type="date" id="modal-delivery-date" class="builder-select" />
@@ -646,16 +708,31 @@
           <span>Subtotal estimado</span>
           <strong class="tabular" id="modal-subtotal">—</strong>
         </div>
+        <div class="order-clarity-card order-clarity-card--compact" id="modal-clarity-box" aria-label="Qué incluye y cómo se confirma">
+          <div class="order-clarity-row">
+            <strong>Qué incluye el precio</strong>
+            <p id="modal-price-includes">Incluye el arreglo seleccionado y presentación.</p>
+          </div>
+          <div class="order-clarity-row">
+            <strong>Domicilio y cobertura</strong>
+            <p id="modal-delivery-clarity">El domicilio se confirma según zona por WhatsApp.</p>
+          </div>
+          <div class="order-clarity-row">
+            <strong>Qué confirma la tienda</strong>
+            <p id="modal-store-confirms">Disponibilidad del día, tarifa exacta de domicilio y pago.</p>
+          </div>
+        </div>
       </div>
 
       <div class="modal-actions modal-actions--split">
         <button type="button" class="btn btn--whatsapp" id="modal-wa-btn">
-          Pedir por WhatsApp
+          Enviar pedido por WhatsApp
         </button>
         <button type="button" class="btn btn--secondary" id="modal-fav-btn" aria-pressed="false">
           Guardar en favoritos
         </button>
       </div>
+      <p class="modal-cta-hint">Sin pago en línea: al pulsar se abrirá WhatsApp con tu pedido prellenado para confirmación con la tienda.</p>
 
       <div class="modal-related-section" id="modal-related-section" hidden>
         <h3 class="modal-subtitle">También te puede gustar</h3>

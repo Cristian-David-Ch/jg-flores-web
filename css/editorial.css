@@ -1,0 +1,884 @@
+/**
+ * Capa visual Editorial Botánica — J&G Flores
+ * Referencia: JG-vista-editorial-botanica.html
+ * Paleta: marfil cálido (#f5f1e8), lino (#ebe6dc), blanco cálido (#fffdf8),
+ * carbón (#242820), verde botánico (#283c32 / #395144) y dorado champán
+ * (#a78b58 decorativo, #785c2b accesible >= 5.0:1 en texto).
+ */
+
+[data-theme="botanical-editorial"] {
+  color-scheme: light;
+}
+
+/* Barra superior editorial verde botánico */
+.top-note {
+  background: var(--color-green);
+  color: #f6f3ea;
+  text-align: center;
+  padding: 0.45rem 1rem;
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  line-height: 1.35;
+}
+
+[data-theme="botanical-editorial"] .mock-banner {
+  background: var(--color-surface-elevated);
+  color: var(--color-text);
+  border-bottom: 1px solid var(--color-border);
+  font-size: 0.8rem;
+  padding: 0.45rem 1rem;
+}
+
+[data-theme="botanical-editorial"] .scroll-progress {
+  background: var(--color-gold-decor);
+  height: 2px;
+}
+
+/* Cabecera editorial limpia con línea fina */
+[data-theme="botanical-editorial"] .site-header {
+  background: color-mix(in srgb, var(--color-bg) 96%, transparent);
+  border-bottom: 1px solid var(--color-border);
+  box-shadow: none;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+[data-theme="botanical-editorial"] .site-header[data-scrolled="true"] {
+  background: color-mix(in srgb, var(--color-surface) 97%, transparent);
+  border-bottom-color: var(--color-border);
+  box-shadow: 0 4px 18px rgba(30, 43, 32, 0.06);
+}
+
+[data-theme="botanical-editorial"] .header-inner {
+  min-height: 4.5rem;
+  padding-block: 0.55rem;
+}
+
+[data-theme="botanical-editorial"] .brand-accent-bar {
+  display: none;
+}
+
+[data-theme="botanical-editorial"] .brand-badge {
+  width: 2.35rem;
+  height: 2.35rem;
+  border: 1px solid var(--color-gold-decor);
+  background: transparent;
+  color: var(--color-green);
+  box-shadow: none;
+  font-family: var(--font-display);
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.brand-text-wrap {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.05;
+}
+
+[data-theme="botanical-editorial"] .brand-name {
+  font-family: var(--font-display);
+  font-size: clamp(1.18rem, 3vw, 1.32rem);
+  font-weight: 600;
+  color: var(--color-text);
+  letter-spacing: 0.01em;
+}
+
+.brand-sub {
+  color: var(--color-text-muted);
+  font-size: 0.6rem;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  margin-top: 0.16rem;
+}
+
+/* Navegación de escritorio sin cápsulas pesadas */
+[data-theme="botanical-editorial"] .nav-pill-rail {
+  padding: 0;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  gap: 1.7rem;
+}
+
+[data-theme="botanical-editorial"] .desktop-nav a {
+  padding: 0.25rem 0;
+  border-radius: 0;
+  font-size: 0.82rem;
+  font-weight: 500;
+  color: var(--color-text-muted);
+  border-bottom: 1px solid transparent;
+  background: transparent;
+  box-shadow: none;
+}
+
+[data-theme="botanical-editorial"] .desktop-nav a:hover,
+[data-theme="botanical-editorial"] .desktop-nav a[aria-current="location"] {
+  color: var(--color-green);
+  border-bottom-color: var(--color-gold-decor);
+  background: transparent;
+  box-shadow: none;
+}
+
+[data-theme="botanical-editorial"] .neu-bezel,
+[data-theme="botanical-editorial"] .neu-bezel--pill {
+  padding: 0;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  border-radius: 0;
+}
+
+/* Botones editoriales sobrios (borde 3px, sin sombras pesadas) */
+[data-theme="botanical-editorial"] .btn {
+  border-radius: var(--radius-sm);
+  box-shadow: none;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  transition: background-color var(--duration-fast) var(--ease-smooth),
+              border-color var(--duration-fast) var(--ease-smooth),
+              color var(--duration-fast) var(--ease-smooth),
+              transform var(--duration-fast) var(--ease-smooth);
+}
+
+[data-theme="botanical-editorial"] .btn:hover:not(:disabled) {
+  transform: translateY(-2px);
+}
+
+[data-theme="botanical-editorial"] .btn--primary {
+  background: var(--color-green);
+  border: 1px solid var(--color-green);
+  color: var(--color-on-green);
+}
+
+[data-theme="botanical-editorial"] .btn--primary:hover:not(:disabled) {
+  background: var(--color-green-hover);
+  border-color: var(--color-green-hover);
+  color: var(--color-on-green);
+}
+
+[data-theme="botanical-editorial"] .btn--secondary {
+  background: transparent;
+  border: 1px solid var(--color-green);
+  color: var(--color-green);
+}
+
+[data-theme="botanical-editorial"] .btn--secondary:hover:not(:disabled) {
+  background: var(--color-surface-elevated);
+  border-color: var(--color-green);
+  color: var(--color-green);
+}
+
+[data-theme="botanical-editorial"] .btn--whatsapp {
+  background: var(--color-whatsapp-bg);
+  border: 1px solid var(--color-whatsapp-bg);
+  color: var(--color-on-whatsapp);
+}
+
+[data-theme="botanical-editorial"] .btn--whatsapp:hover:not(:disabled) {
+  background: var(--color-whatsapp-hover);
+  border-color: var(--color-whatsapp-hover);
+}
+
+[data-theme="botanical-editorial"] .menu-toggle--orb {
+  border-radius: var(--radius-sm);
+  background: transparent;
+  border: 1px solid var(--color-border);
+  color: var(--color-green);
+  box-shadow: none;
+}
+
+.editorial-arrow {
+  font-size: 1rem;
+  line-height: 1;
+}
+
+/* Portada editorial asimétrica */
+@keyframes editorialFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+[data-theme="botanical-editorial"] .hero {
+  padding-block: clamp(2.5rem, 5vw, 4.25rem);
+  border-bottom: 0;
+}
+
+[data-theme="botanical-editorial"] .hero-grid {
+  animation: none;
+  gap: clamp(2rem, 5vw, 4rem);
+}
+
+@media (min-width: 860px) {
+  [data-theme="botanical-editorial"] .hero-grid {
+    grid-template-columns: minmax(0, 0.88fr) minmax(0, 1.12fr);
+    align-items: center;
+  }
+}
+
+.hero-copy-block {
+  animation: editorialFadeUp 0.65s var(--ease-fluid) both;
+}
+
+.hero-eyebrow,
+.section-kicker {
+  margin: 0 0 1rem;
+  color: var(--color-gold);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.17em;
+  text-transform: uppercase;
+}
+
+[data-theme="botanical-editorial"] .hero-title {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: clamp(2.65rem, 5.2vw, 4.6rem);
+  line-height: 1.07;
+  letter-spacing: -0.035em;
+  color: var(--color-text);
+  margin: 0 0 1.1rem;
+  max-width: 14ch;
+}
+
+[data-theme="botanical-editorial"] .hero-lead {
+  color: var(--color-text-muted);
+  font-size: 1rem;
+  line-height: 1.72;
+  max-width: 40ch;
+  margin: 0 0 1.65rem;
+}
+
+[data-theme="botanical-editorial"] .hero-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.9rem;
+}
+
+[data-theme="botanical-editorial"] .hero-pills-pair {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.7rem;
+  width: auto;
+}
+
+[data-theme="botanical-editorial"] .hero-pill-btn {
+  padding: 0.78rem 1.25rem;
+  font-size: 0.85rem;
+  min-height: 2.75rem;
+}
+
+.hero-text-wa {
+  appearance: none;
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--color-gold-decor);
+  padding: 0 0 0.18rem;
+  color: var(--color-green);
+  font-size: 0.84rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: color var(--duration-fast) var(--ease-smooth),
+              border-color var(--duration-fast) var(--ease-smooth);
+}
+
+.hero-text-wa:hover {
+  color: var(--color-gold);
+  border-bottom-color: var(--color-gold);
+}
+
+.hero-proof {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 1.75rem;
+  color: var(--color-text-muted);
+  font-size: 0.8rem;
+  line-height: 1.45;
+}
+
+.hero-proof-mark {
+  width: 1.75rem;
+  height: 1.75rem;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--color-gold-decor);
+  border-radius: 50%;
+  color: var(--color-green);
+  font-size: 0.85rem;
+}
+
+/* Hero Slider transformado en vitrina fotográfica editorial */
+[data-theme="botanical-editorial"] .hero-slider {
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  padding: 0;
+  animation: editorialFadeUp 0.8s 0.08s var(--ease-fluid) both;
+}
+
+[data-theme="botanical-editorial"] .hero-slides {
+  border-radius: 2px;
+  overflow: hidden;
+  background: var(--color-surface-elevated);
+  border: 1px solid var(--color-border);
+}
+
+[data-theme="botanical-editorial"] .hero-slide {
+  background: var(--color-surface);
+  border-radius: 0;
+}
+
+[data-theme="botanical-editorial"] .hero-slide-media {
+  background: var(--color-surface-elevated);
+  aspect-ratio: 4 / 3.4;
+}
+
+[data-theme="botanical-editorial"] .hero-slide-body {
+  background: var(--color-surface);
+  padding: 1.1rem 1.3rem 1.2rem;
+  border-top: 1px solid var(--color-border);
+}
+
+[data-theme="botanical-editorial"] .hero-slide-title {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: 1.45rem;
+  color: var(--color-text);
+}
+
+[data-theme="botanical-editorial"] .hero-slide-desc {
+  color: var(--color-text-muted);
+  font-size: 0.88rem;
+}
+
+[data-theme="botanical-editorial"] .slider-icon-btn {
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  color: var(--color-green);
+  box-shadow: none;
+}
+
+[data-theme="botanical-editorial"] .slider-icon-btn:hover {
+  border-color: var(--color-gold-decor);
+  color: var(--color-green);
+}
+
+[data-theme="botanical-editorial"] .slider-dot {
+  background: var(--color-border);
+}
+
+[data-theme="botanical-editorial"] .slider-dot[aria-selected="true"] {
+  background: var(--color-green);
+}
+
+/* Franja editorial serif estática (sin animación infinita) */
+[data-theme="botanical-editorial"] .editorial-ticker {
+  background: transparent;
+  border-block: 1px solid var(--color-border);
+  padding-block: 1rem;
+  overflow: visible;
+}
+
+[data-theme="botanical-editorial"] .editorial-ticker .marquee-track {
+  animation: none !important;
+  transform: none !important;
+  display: flex;
+  justify-content: center;
+  width: 100%;
+}
+
+[data-theme="botanical-editorial"] .editorial-ticker .marquee-group {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem 2.4rem;
+  padding-inline: 1rem;
+}
+
+[data-theme="botanical-editorial"] .editorial-ticker .marquee-group--clone {
+  display: none;
+}
+
+[data-theme="botanical-editorial"] .editorial-ticker .marquee-item {
+  font-family: var(--font-display);
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: var(--color-green);
+  letter-spacing: 0.03em;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+[data-theme="botanical-editorial"] .editorial-ticker .marquee-dot {
+  width: auto;
+  height: auto;
+  border-radius: 0;
+  background: transparent;
+  color: var(--color-gold-decor);
+  font-family: var(--font-sans);
+  font-size: 0.85rem;
+}
+
+/* Secciones con alternancia sutil de fondos editoriales */
+[data-theme="botanical-editorial"] .section {
+  border-bottom: 1px solid var(--color-border);
+  padding-block: clamp(3rem, 6vw, 4.75rem);
+}
+
+[data-theme="botanical-editorial"] #colecciones {
+  background: var(--color-bg);
+}
+
+[data-theme="botanical-editorial"] #como-pedir {
+  background: var(--color-surface);
+}
+
+[data-theme="botanical-editorial"] #catalogo {
+  background: var(--color-bg);
+}
+
+[data-theme="botanical-editorial"] #armar-ramo {
+  background: var(--color-surface);
+}
+
+[data-theme="botanical-editorial"] #cuidar-flores {
+  background: var(--color-bg);
+}
+
+/* Franja oscura de marca ("Nuestro oficio") fiel a la maqueta */
+[data-theme="botanical-editorial"] .craft-section {
+  background: var(--color-green);
+  color: var(--color-bg);
+  border-bottom: 0;
+}
+
+[data-theme="botanical-editorial"] .craft-section .section-kicker {
+  color: #d4ba83;
+}
+
+[data-theme="botanical-editorial"] .craft-section .section-title {
+  color: var(--color-bg);
+  font-weight: 500;
+  max-width: 19ch;
+}
+
+[data-theme="botanical-editorial"] .craft-section .section-desc {
+  color: #d6d8d0;
+}
+
+[data-theme="botanical-editorial"] .craft-section .value-card {
+  background: rgba(255, 253, 248, 0.06);
+  border: 1px solid rgba(212, 186, 131, 0.28);
+  border-radius: var(--radius-sm);
+  box-shadow: none;
+  color: var(--color-bg);
+}
+
+[data-theme="botanical-editorial"] .craft-section .value-card h3 {
+  color: #f6f3ea;
+  font-family: var(--font-display);
+  font-weight: 500;
+}
+
+[data-theme="botanical-editorial"] .craft-section .value-card p {
+  color: #d6d8d0;
+}
+
+[data-theme="botanical-editorial"] .craft-section .value-number {
+  color: #d4ba83;
+}
+
+[data-theme="botanical-editorial"] #politicas-faq {
+  background: var(--color-surface);
+}
+
+[data-theme="botanical-editorial"] #sucursales {
+  background: var(--color-bg);
+}
+
+[data-theme="botanical-editorial"] #contacto {
+  background: var(--color-bg);
+  border-bottom: 0;
+}
+
+/* Títulos editoriales */
+[data-theme="botanical-editorial"] .section-title {
+  font-family: var(--font-display);
+  font-weight: 500;
+  letter-spacing: -0.025em;
+  color: var(--color-text);
+}
+
+[data-theme="botanical-editorial"] .section-desc {
+  color: var(--color-text-muted);
+  font-size: 0.95rem;
+}
+
+/* Chips y filtros limpios sin sombras anidadas */
+[data-theme="botanical-editorial"] .category-chip {
+  background: transparent;
+  color: var(--color-gold);
+  border: 0;
+  padding: 0;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+[data-theme="botanical-editorial"] .availability-chip {
+  background: var(--color-surface-elevated);
+  color: var(--color-green);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  font-size: 0.72rem;
+  font-weight: 500;
+  padding: 0.18rem 0.5rem;
+}
+
+[data-theme="botanical-editorial"] .availability-chip--order {
+  color: var(--color-warning);
+  border-color: color-mix(in srgb, var(--color-warning) 35%, transparent);
+}
+
+[data-theme="botanical-editorial"] .filter-pill,
+[data-theme="botanical-editorial"] .price-pill,
+[data-theme="botanical-editorial"] .favorites-filter-btn {
+  background: transparent;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  color: var(--color-text-muted);
+  box-shadow: none;
+  font-size: 0.84rem;
+  font-weight: 500;
+}
+
+[data-theme="botanical-editorial"] .filter-pill:hover,
+[data-theme="botanical-editorial"] .price-pill:hover,
+[data-theme="botanical-editorial"] .favorites-filter-btn:hover {
+  border-color: var(--color-green);
+  color: var(--color-green);
+}
+
+[data-theme="botanical-editorial"] .filter-pill[aria-pressed="true"],
+[data-theme="botanical-editorial"] .price-pill[aria-pressed="true"],
+[data-theme="botanical-editorial"] .favorites-filter-btn[aria-pressed="true"] {
+  background: var(--color-green);
+  border-color: var(--color-green);
+  color: var(--color-on-green);
+  box-shadow: none;
+}
+
+[data-theme="botanical-editorial"] .catalog-toolbar,
+[data-theme="botanical-editorial"] .search-field,
+[data-theme="botanical-editorial"] .sort-select {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  box-shadow: none;
+}
+
+[data-theme="botanical-editorial"] .search-input {
+  color: var(--color-text);
+  background: transparent;
+}
+
+/* Colecciones y flujo de pedido sin cajas repetidas */
+[data-theme="botanical-editorial"] .collection-card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  box-shadow: none;
+}
+
+[data-theme="botanical-editorial"] .collection-card:hover,
+[data-theme="botanical-editorial"] .collection-card[aria-pressed="true"] {
+  border-color: var(--color-gold-decor);
+  box-shadow: 0 8px 22px rgba(30, 43, 32, 0.08);
+}
+
+[data-theme="botanical-editorial"] .order-flow-step {
+  background: transparent;
+  border: 0;
+  border-top: 1px solid var(--color-border);
+  border-radius: 0;
+  padding: 1.15rem 0 0;
+  box-shadow: none;
+}
+
+[data-theme="botanical-editorial"] .order-flow-num {
+  background: transparent;
+  border: 1px solid var(--color-gold-decor);
+  color: var(--color-green);
+  box-shadow: none;
+  font-family: var(--font-display);
+}
+
+/* Tarjetas de producto abiertas — fotografía protagonista como en la maqueta */
+[data-theme="botanical-editorial"] .catalog-grid {
+  gap: 2.2rem 1.45rem;
+}
+
+[data-theme="botanical-editorial"] .product-card,
+[data-theme="botanical-editorial"] .product-card--featured {
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  overflow: visible;
+}
+
+[data-theme="botanical-editorial"] .product-card:hover,
+[data-theme="botanical-editorial"] .product-card:focus-within {
+  box-shadow: none;
+  transform: none;
+}
+
+[data-theme="botanical-editorial"] .product-media {
+  background: var(--color-surface-elevated);
+  border-radius: 2px;
+  overflow: hidden;
+  aspect-ratio: 4 / 4.25;
+}
+
+[data-theme="botanical-editorial"] .product-media img {
+  transition: transform 0.65s cubic-bezier(0.2, 0.75, 0.2, 1);
+}
+
+[data-theme="botanical-editorial"] .product-card:hover .product-media img {
+  transform: scale(1.035);
+}
+
+[data-theme="botanical-editorial"] .featured-badge {
+  background: var(--color-bg);
+  color: var(--color-green);
+  border: 0;
+  border-radius: 0;
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  padding: 0.36rem 0.58rem;
+  box-shadow: none;
+}
+
+[data-theme="botanical-editorial"] .fav-btn {
+  background: rgba(245, 241, 232, 0.92);
+  color: var(--color-green);
+  border: 1px solid rgba(40, 60, 50, 0.14);
+  box-shadow: none;
+}
+
+[data-theme="botanical-editorial"] .fav-btn[aria-pressed="true"] {
+  background: var(--color-green);
+  color: var(--color-on-green);
+  border-color: var(--color-green);
+}
+
+[data-theme="botanical-editorial"] .product-body {
+  padding: 0.95rem 0.1rem 0;
+  gap: 0.45rem;
+}
+
+[data-theme="botanical-editorial"] .product-title {
+  font-family: var(--font-display);
+  font-size: 1.32rem;
+  font-weight: 500;
+  line-height: 1.22;
+  color: var(--color-text);
+}
+
+[data-theme="botanical-editorial"] .product-summary {
+  color: var(--color-text-muted);
+  font-size: 0.88rem;
+  line-height: 1.5;
+}
+
+[data-theme="botanical-editorial"] .product-clarity-line {
+  background: transparent;
+  border: 0;
+  padding: 0;
+  color: var(--color-text-muted);
+  font-size: 0.78rem;
+}
+
+[data-theme="botanical-editorial"] .product-footer {
+  border-top: 1px solid var(--color-border);
+  padding-top: 0.75rem;
+  margin-top: 0.35rem;
+}
+
+[data-theme="botanical-editorial"] .product-price {
+  color: var(--color-green);
+  font-weight: 600;
+  font-size: 0.98rem;
+}
+
+/* Armar mi ramo, Guía de cuidado, Políticas, Sucursales y Contacto */
+[data-theme="botanical-editorial"] .builder-step,
+[data-theme="botanical-editorial"] .builder-summary,
+[data-theme="botanical-editorial"] .quote-result,
+[data-theme="botanical-editorial"] .care-step-card,
+[data-theme="botanical-editorial"] .care-panel,
+[data-theme="botanical-editorial"] .care-avoid-item,
+[data-theme="botanical-editorial"] .policy-card,
+[data-theme="botanical-editorial"] .faq-item,
+[data-theme="botanical-editorial"] .branch-card,
+[data-theme="botanical-editorial"] .order-clarity-card,
+[data-theme="botanical-editorial"] .builder-progress-bar {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  box-shadow: none;
+}
+
+[data-theme="botanical-editorial"] .builder-option,
+[data-theme="botanical-editorial"] .builder-select,
+[data-theme="botanical-editorial"] .builder-input {
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  color: var(--color-text);
+  box-shadow: none;
+}
+
+[data-theme="botanical-editorial"] .builder-option[aria-pressed="true"],
+[data-theme="botanical-editorial"] .builder-option.is-selected {
+  background: var(--color-surface-elevated);
+  border-color: var(--color-green);
+  box-shadow: inset 0 0 0 1px var(--color-green);
+}
+
+[data-theme="botanical-editorial"] .flower-rates-table th {
+  background: var(--color-surface-elevated);
+  color: var(--color-text);
+  border-bottom: 1px solid var(--color-border-strong);
+}
+
+[data-theme="botanical-editorial"] .flower-rates-table td {
+  border-bottom: 1px solid var(--color-border);
+}
+
+[data-theme="botanical-editorial"] .contact-card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  box-shadow: none;
+}
+
+[data-theme="botanical-editorial"] .contact-card h2 {
+  font-family: var(--font-display);
+  font-weight: 500;
+}
+
+/* Modal editorial */
+[data-theme="botanical-editorial"] .modal-backdrop {
+  background: rgba(36, 40, 32, 0.56);
+  backdrop-filter: blur(4px);
+}
+
+[data-theme="botanical-editorial"] .modal-dialog {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+  box-shadow: 0 24px 60px rgba(24, 30, 22, 0.22);
+  color: var(--color-text);
+}
+
+[data-theme="botanical-editorial"] .modal-title {
+  font-family: var(--font-display);
+  font-weight: 500;
+}
+
+[data-theme="botanical-editorial"] .modal-close {
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-border);
+  background: var(--color-bg);
+  color: var(--color-text);
+  box-shadow: none;
+}
+
+/* Dock móvil limpio & eliminación de pulso continuo en WhatsApp FAB */
+[data-theme="botanical-editorial"] .mobile-dock {
+  background: color-mix(in srgb, var(--color-surface) 97%, transparent);
+  border-top: 1px solid var(--color-border);
+  box-shadow: var(--neu-dock);
+  backdrop-filter: blur(10px);
+}
+
+[data-theme="botanical-editorial"] .dock-item {
+  color: var(--color-text-muted);
+}
+
+[data-theme="botanical-editorial"] .dock-item[aria-current="location"],
+[data-theme="botanical-editorial"] .dock-item:hover {
+  color: var(--color-green);
+}
+
+[data-theme="botanical-editorial"] .dock-center-btn {
+  background: var(--color-green);
+  color: var(--color-on-green);
+  border: 2px solid var(--color-surface);
+  box-shadow: 0 6px 18px rgba(40, 60, 50, 0.24);
+}
+
+[data-theme="botanical-editorial"] .wa-fab {
+  animation: none !important;
+  box-shadow: 0 8px 22px rgba(40, 60, 50, 0.22);
+  background: var(--color-green);
+  color: var(--color-on-green);
+  border: 1px solid var(--color-gold-decor);
+}
+
+@media (max-width: 767px) {
+  [data-theme="botanical-editorial"] .wa-fab {
+    display: none !important;
+  }
+}
+
+/* Footer editorial */
+[data-theme="botanical-editorial"] .site-footer {
+  background: var(--color-bg);
+  border-top: 1px solid var(--color-border);
+  color: var(--color-text-muted);
+}
+
+[data-theme="botanical-editorial"] #footer-brand {
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+  font-weight: 500;
+  color: var(--color-green);
+}
+
+[data-theme="botanical-editorial"] .toast {
+  background: var(--color-green);
+  color: var(--color-on-green);
+  border: 1px solid var(--color-gold-decor);
+  border-radius: var(--radius-sm);
+  box-shadow: 0 12px 28px rgba(24, 30, 22, 0.22);
+}
+
+/* Atenuar onda/ripple decorativa excesiva sobre el estilo editorial */
+[data-theme="botanical-editorial"] .wave-ripple {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-copy-block,
+  [data-theme="botanical-editorial"] .hero-slider {
+    animation: none !important;
+  }
+}

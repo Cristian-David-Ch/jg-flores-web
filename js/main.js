@@ -5,8 +5,10 @@
 import { resolveCatalogMode, resolveRuntimeConfig } from './config/env.js';
 import {
   buildGeneralWhatsAppPayload,
+  buildOrderClaritySummary,
   buildProductWhatsAppPayload,
   getBranches,
+  getDeliveryModes,
   isValidWhatsAppNumber,
   loadCatalog,
 } from './services/catalogService.js';
@@ -202,6 +204,14 @@ async function init() {
 
       hydrateBrand(catalog, catalogMode, branches.length);
       syncSeoMetadata(catalog, { isMockData: catalogMode.isMockData });
+
+      const flowCoverageEl = document.getElementById('order-flow-coverage');
+      if (flowCoverageEl) {
+        const clarity = buildOrderClaritySummary(catalog, { deliveryType: 'domicilio' });
+        const modes = getDeliveryModes(catalog);
+        const modeSummary = modes.map((m) => (m.note ? `${m.label}: ${m.note}` : m.label)).join(' · ');
+        flowCoverageEl.textContent = `${modeSummary} — Cobertura: ${clarity.coverageText}`;
+      }
 
       const requestWhatsApp = (payload, triggerEl) => {
         modals.triggerWhatsAppAction(payload, triggerEl, catalogMode.isMockData, {

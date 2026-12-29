@@ -6,6 +6,7 @@
  */
 
 import {
+  buildOrderClaritySummary,
   formatPriceCOP,
   getBranches,
   getDeliveryModes,
@@ -62,10 +63,15 @@ export function initBouquetBuilder({
 
   const generateBtn = document.getElementById('builder-generate-btn');
   const quickWaBtn = document.getElementById('builder-wa-btn');
+  const barWaBtn = document.getElementById('builder-bar-wa-btn');
   const quoteWaBtn = document.getElementById('quote-wa-btn');
   const previewSubtitle = document.getElementById('builder-preview-subtitle');
   const totalEl = document.getElementById('builder-total');
   const validationBox = document.getElementById('builder-validation-error');
+  const includesClarityEl = document.getElementById('builder-includes-clarity');
+  const deliveryClarityEl = document.getElementById('builder-delivery-clarity');
+  const storeConfirmsEl = document.getElementById('builder-store-confirms');
+  const quoteClarityNoteEl = document.getElementById('quote-clarity-note');
 
   if (
     !config ||
@@ -82,6 +88,7 @@ export function initBouquetBuilder({
     }
     if (generateBtn) generateBtn.disabled = true;
     if (quickWaBtn) quickWaBtn.disabled = true;
+    if (barWaBtn) barWaBtn.disabled = true;
     if (quoteWaBtn) quoteWaBtn.disabled = true;
     if (progressBar) progressBar.hidden = true;
     if (builderLayout) {
@@ -221,6 +228,7 @@ export function initBouquetBuilder({
       validationBox.hidden = false;
       if (generateBtn) generateBtn.disabled = true;
       if (quickWaBtn) quickWaBtn.disabled = true;
+      if (barWaBtn) barWaBtn.disabled = true;
       if (quoteWaBtn) quoteWaBtn.disabled = true;
     } else {
       validationBox.textContent = '';
@@ -229,6 +237,10 @@ export function initBouquetBuilder({
       if (quickWaBtn) {
         quickWaBtn.disabled = !canOrderWhatsApp;
         quickWaBtn.setAttribute('aria-disabled', String(!canOrderWhatsApp));
+      }
+      if (barWaBtn) {
+        barWaBtn.disabled = !canOrderWhatsApp;
+        barWaBtn.setAttribute('aria-disabled', String(!canOrderWhatsApp));
       }
       if (quoteWaBtn) {
         quoteWaBtn.disabled = !canOrderWhatsApp;
@@ -673,6 +685,33 @@ export function initBouquetBuilder({
     progressText.textContent = `${quote.size.name} · ${quote.totalStems} tallos · ${modeLabel} · ${quote.formattedTotal}`;
   }
 
+  function syncBuilderClarity(quote) {
+    const modeLabel = deliveryModes.find((m) => m.id === state.deliveryType)?.label || 'Entrega por confirmar';
+    const clarity = buildOrderClaritySummary(catalog, {
+      deliveryType: state.deliveryType,
+      selectedBranchId: state.branchId,
+      productIncludes: [
+        `${quote.totalStems} tallos seleccionados`,
+        `Follaje: ${quote.foliage.name}`,
+        `Empaque: ${quote.wrapping.name}`,
+        ...quote.extras.map((e) => e.name),
+      ],
+    });
+    if (includesClarityEl) {
+      includesClarityEl.textContent = `${clarity.includesText} Incluye mano de obra y armado.`;
+    }
+    if (deliveryClarityEl) {
+      deliveryClarityEl.textContent = `${clarity.deliveryCostText} Cobertura: ${clarity.coverageText}`;
+    }
+    if (storeConfirmsEl) {
+      storeConfirmsEl.textContent = clarity.storeConfirmsItems.join(' · ');
+    }
+    if (quoteClarityNoteEl) {
+      quoteClarityNoteEl.textContent =
+        `Modalidad: ${modeLabel}. ${clarity.deliveryCostText} Paso final: la tienda confirma ${clarity.storeConfirmsItems.join(', ').toLowerCase()} por WhatsApp.`;
+    }
+  }
+
   function updateSummary() {
     try {
       const quote = computeQuote();
@@ -700,6 +739,7 @@ export function initBouquetBuilder({
       totalEl.textContent = quote.formattedTotal;
       updateRatesEstimates(quote.totalStems);
       updateProgressBar(quote);
+      syncBuilderClarity(quote);
     } catch (error) {
       lastQuote = null;
       previewSubtitle.textContent = 'Revisa la selección para calcular tu cotización.';
@@ -788,6 +828,7 @@ export function initBouquetBuilder({
 
   createMorphButton(generateBtn);
   createMorphButton(quickWaBtn);
+  if (barWaBtn) createMorphButton(barWaBtn);
   createMorphButton(quoteWaBtn);
 
   occasionSelect.addEventListener('change', () => {
@@ -829,27 +870,22 @@ export function initBouquetBuilder({
     runMorphButtonAction(generateBtn, showGeneratedQuote, { loadingMs: 360, successMs: 420 });
   });
 
-  quickWaBtn.addEventListener('click', () => {
+  function sendBuilderQuoteToWhatsApp(triggerEl) {
     try {
       const quote = lastQuote || computeQuote();
       const code = lastQuoteCode || createQuoteReference();
-      onRequestWhatsApp(buildCustomBouquetWhatsAppPayload(catalog, quote, code), quickWaBtn);
+      onRequestWhatsApp(buildCustomBouquetWhatsAppPayload(catalog, quote, code), triggerEl);
     } catch (error) {
       setValidationError(error.message);
       onNotify(error.message);
     }
-  });
+  }
 
-  quoteWaBtn.addEventListener('click', () => {
-    try {
-      const quote = lastQuote || computeQuote();
-      const code = lastQuoteCode || createQuoteReference();
-      onRequestWhatsApp(buildCustomBouquetWhatsAppPayload(catalog, quote, code), quoteWaBtn);
-    } catch (error) {
-      setValidationError(error.message);
-      onNotify(error.message);
-    }
-  });
+  quickWaBtn.addEventListener('click', () => sendBuilderQuoteToWhatsApp(quickWaBtn));
+  if (barWaBtn) {
+    barWaBtn.addEventListener('click', () => sendBuilderQuoteToWhatsApp(barWaBtn));
+  }
+  quoteWaBtn.addEventListener('click', () => sendBuilderQuoteToWhatsApp(quoteWaBtn));
 
   quoteCopyBtn.addEventListener('click', async () => {
     try {

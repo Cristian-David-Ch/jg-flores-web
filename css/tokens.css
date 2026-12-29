@@ -6,73 +6,78 @@
  * entre la página web pública (Parte 1), el futuro CRM (Parte 2) y una eventual
  * plataforma SaaS multiempresa.
  *
- * Direcciones visuales dentro del universo Negro & Dorado:
- *  - obsidian-gold   (:root — Por defecto / Recomendada): Obsidiana & Oro Champán
- *  - velvet-gold     ([data-theme="velvet-gold"]): Terciopelo Negro & Oro Antiguo
- *  - editorial-light ([data-theme="editorial-light"]): Marfil, Ónix & Bronce Dorado
+ * Direcciones visuales disponibles:
+ *  - botanical-editorial (:root — Por defecto): Editorial Botánica (marfil cálido, carbón, verde botánico y dorado champán)
+ *  - obsidian-gold       ([data-theme="obsidian-gold"]): Obsidiana & Oro Champán (alternativa oscura)
+ *  - velvet-gold         ([data-theme="velvet-gold"]): Terciopelo Negro & Oro Antiguo
+ *  - editorial-light     ([data-theme="editorial-light"]): Marfil, Ónix & Bronce Dorado
  */
 
 :root,
-[data-theme="obsidian-gold"] {
-  color-scheme: dark;
+[data-theme="botanical-editorial"] {
+  color-scheme: light;
 
-  /* --- Paleta Dirección A: Neo-Obsidiana & Oro Champán (Neumorfismo Negro Híbrido) --- */
-  --color-bg: #141312;
-  --color-surface: #1A1816;
-  --color-surface-elevated: #211F1C;
-  --color-text: #F7F2E8;
-  --color-text-muted: #CDC5B7;
-  --color-gold: #E2C374;
-  --color-gold-solid: #D4AE54;
-  --color-gold-hover: #E7C87A;
-  --color-on-gold: #11100E;
-  --color-accent-botanical: #1C2620;
-  --color-border: rgba(226, 195, 116, 0.20);
-  --color-border-strong: rgba(226, 195, 116, 0.52);
+  /* --- Paleta Editorial Botánica (referencia: JG-vista-editorial-botanica.html) --- */
+  --color-bg: #f5f1e8;
+  --color-surface: #fffdf8;
+  --color-surface-elevated: #ebe6dc;
+  --color-text: #242820;
+  --color-text-muted: #575950;          /* Ajustado vs #696b61 para >= 5.7:1 en #ebe6dc */
+  --color-gold: #785c2b;                /* Dorado accesible para texto/kickers (>= 5.0:1) */
+  --color-gold-decor: #a78b58;          /* Dorado champán para bordes, monogramas y ornamentos */
+  --color-gold-solid: #283c32;          /* Acción primaria verde botánico */
+  --color-gold-hover: #395144;
+  --color-on-gold: #fffdf8;
+  --color-green: #283c32;
+  --color-green-hover: #395144;
+  --color-on-green: #fffdf8;
+  --color-accent-botanical: #283c32;
+  --color-border: #d9d2c5;
+  --color-border-strong: #a78b58;
 
-  /* CTA WhatsApp — verde esmeralda sobrio compatible con negro y dorado */
-  --color-whatsapp-bg: #146C43;
-  --color-whatsapp-hover: #105836;
-  --color-on-whatsapp: #FFFFFF;
+  /* CTA WhatsApp — verde botánico / esmeralda sobrio */
+  --color-whatsapp-bg: #1d4f38;
+  --color-whatsapp-hover: #153c2a;
+  --color-on-whatsapp: #fffdf8;
 
-  /* Estados semánticos accesibles sobre oscuro */
-  --color-success: #6EE7A8;
-  --color-warning: #F5C451;
-  --color-error: #F88B8B;
+  /* Estados semánticos accesibles sobre claro editorial */
+  --color-success: #1d5a3b;
+  --color-warning: #7a5200;
+  --color-error: #a6261d;
 
-  /* Sombras neumórficas híbridas y foco */
-  --neu-raised: 8px 8px 18px rgba(4, 4, 3, 0.78), -6px -6px 14px rgba(255, 248, 232, 0.045), inset 1px 1px 0 rgba(255, 248, 232, 0.05);
-  --neu-raised-sm: 5px 5px 12px rgba(4, 4, 3, 0.72), -4px -4px 10px rgba(255, 248, 232, 0.04), inset 1px 1px 0 rgba(255, 248, 232, 0.045);
-  --neu-raised-hover: 12px 12px 26px rgba(3, 3, 2, 0.86), -8px -8px 18px rgba(255, 248, 232, 0.055), 0 0 0 1px rgba(226, 195, 116, 0.36);
-  --neu-inset: inset 5px 5px 12px rgba(4, 4, 3, 0.82), inset -4px -4px 10px rgba(255, 248, 232, 0.04);
-  --neu-inset-sm: inset 3px 3px 8px rgba(4, 4, 3, 0.78), inset -3px -3px 7px rgba(255, 248, 232, 0.035);
-  --neu-pressed: inset 4px 4px 10px rgba(4, 4, 3, 0.84), inset -3px -3px 8px rgba(255, 248, 232, 0.045), 0 0 0 1px rgba(226, 195, 116, 0.55);
-  --neu-header: 0 12px 28px rgba(4, 4, 3, 0.78), 0 1px 0 rgba(255, 248, 232, 0.05);
-  --neu-bezel: 6px 6px 14px rgba(4, 4, 3, 0.80), -5px -5px 12px rgba(255, 248, 232, 0.045), inset 1px 1px 0 rgba(255, 248, 232, 0.05);
-  --neu-dock: 0 -10px 30px rgba(4, 4, 3, 0.84), inset 0 1px 0 rgba(255, 248, 232, 0.07);
-  --shadow-card: var(--neu-raised);
-  --shadow-card-hover: var(--neu-raised-hover);
-  --shadow-focus: 0 0 0 3px rgba(226, 195, 116, 0.65);
+  /* Sombras editoriales discretas (sin neumorfismo pesado) */
+  --neu-raised: 0 8px 24px rgba(30, 43, 32, 0.06);
+  --neu-raised-sm: 0 2px 10px rgba(30, 43, 32, 0.05);
+  --neu-raised-hover: 0 12px 30px rgba(30, 43, 32, 0.11);
+  --neu-inset: none;
+  --neu-inset-sm: none;
+  --neu-pressed: 0 0 0 1px #a78b58;
+  --neu-header: 0 1px 0 #d9d2c5;
+  --neu-bezel: none;
+  --neu-dock: 0 -8px 24px rgba(30, 43, 32, 0.08);
+  --shadow-card: 0 6px 20px rgba(30, 43, 32, 0.06);
+  --shadow-card-hover: 0 12px 28px rgba(30, 43, 32, 0.11);
+  --shadow-focus: 0 0 0 3px rgba(167, 139, 88, 0.52);
 
-  /* --- Tipografía editorial elegante (Mobile First) --- */
-  --font-display: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
-  --font-sans: 'Jost', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  /* --- Tipografía editorial unificada --- */
+  --font-display: 'Playfair Display', Georgia, 'Times New Roman', serif;
+  --font-sans: 'DM Sans', 'Segoe UI', system-ui, -apple-system, sans-serif;
 
   --font-size-xs: 0.875rem;    /* 14px — mínimo legible */
-  --font-size-sm: 1rem;        /* 16px */
-  --font-size-base: 1.125rem;  /* 18px — cuerpo base generoso */
-  --font-size-lg: 1.3125rem;   /* 21px */
-  --font-size-h3: clamp(1.5rem, 1.25rem + 0.95vw, 1.95rem);
-  --font-size-h2: clamp(2.05rem, 1.55rem + 1.9vw, 3rem);
-  --font-size-h1: clamp(2.6rem, 1.9rem + 3vw, 4.1rem);
-  --font-size-display: clamp(3rem, 2.15rem + 3.8vw, 5.15rem);
+  --font-size-sm: 0.9375rem;   /* 15px */
+  --font-size-base: 1rem;      /* 16px */
+  --font-size-lg: 1.1875rem;   /* 19px */
+  --font-size-h3: clamp(1.35rem, 1.15rem + 0.7vw, 1.65rem);
+  --font-size-h2: clamp(1.95rem, 1.5rem + 1.6vw, 2.75rem);
+  --font-size-h1: clamp(2.45rem, 1.85rem + 2.6vw, 3.75rem);
+  --font-size-display: clamp(2.7rem, 1.9rem + 3.4vw, 4.75rem);
 
-  --line-height-tight: 1.12;
-  --line-height-heading: 1.2;
-  --line-height-body: 1.65;
-  --letter-spacing-display: -0.015em;
-  --letter-spacing-body: 0.005em;
-  --measure-body: 68ch;
+  --line-height-tight: 1.07;
+  --line-height-heading: 1.15;
+  --line-height-body: 1.62;
+  --letter-spacing-display: -0.03em;
+  --letter-spacing-body: 0;
+  --measure-body: 64ch;
 
   /* --- Espaciado fluido --- */
   --space-1: 0.25rem;
@@ -86,25 +91,68 @@
   --space-12: 3rem;
   --space-16: 4rem;
 
-  /* --- Radios diferenciados por jerarquía --- */
-  --radius-sm: 6px;
-  --radius-md: 12px;
-  --radius-card: 18px;
-  --radius-lg: 20px;
+  /* --- Radios editoriales limpios --- */
+  --radius-sm: 3px;
+  --radius-md: 4px;
+  --radius-card: 4px;
+  --radius-lg: 8px;
   --radius-pill: 9999px;
 
   /* --- Contenedor y rejilla --- */
-  --container-max: 75rem; /* 1200px */
-  --gutter-x: clamp(1rem, 3vw, 2.5rem);
+  --container-max: 77.5rem; /* 1240px */
+  --gutter-x: clamp(1rem, 3vw, 2rem);
 
-  /* --- Movimiento fluido y accesible --- */
-  --ease-fluid: cubic-bezier(0.22, 1, 0.36, 1);
+  /* --- Movimiento sobrio y con propósito --- */
+  --ease-fluid: cubic-bezier(0.2, 0.75, 0.2, 1);
   --ease-smooth: cubic-bezier(0.4, 0, 0.2, 1);
-  --ease-elastic: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-elastic: cubic-bezier(0.2, 0.75, 0.2, 1);
   --duration-fast: 180ms;
-  --duration-base: 320ms;
-  --duration-slow: 560ms;
-  --card-lift: -4px;
+  --duration-base: 280ms;
+  --duration-slow: 520ms;
+  --card-lift: -2px;
+}
+
+/* --- Dirección A (alternativa oscura): Obsidiana & Oro Champán --- */
+[data-theme="obsidian-gold"] {
+  color-scheme: dark;
+
+  --color-bg: #141312;
+  --color-surface: #1A1816;
+  --color-surface-elevated: #211F1C;
+  --color-text: #F7F2E8;
+  --color-text-muted: #CDC5B7;
+  --color-gold: #E2C374;
+  --color-gold-decor: #D4AE54;
+  --color-gold-solid: #D4AE54;
+  --color-gold-hover: #E7C87A;
+  --color-on-gold: #11100E;
+  --color-green: #283c32;
+  --color-green-hover: #395144;
+  --color-on-green: #fffdf8;
+  --color-accent-botanical: #1C2620;
+  --color-border: rgba(226, 195, 116, 0.20);
+  --color-border-strong: rgba(226, 195, 116, 0.52);
+
+  --color-whatsapp-bg: #146C43;
+  --color-whatsapp-hover: #105836;
+  --color-on-whatsapp: #FFFFFF;
+
+  --color-success: #6EE7A8;
+  --color-warning: #F5C451;
+  --color-error: #F88B8B;
+
+  --neu-raised: 8px 8px 18px rgba(4, 4, 3, 0.78), -6px -6px 14px rgba(255, 248, 232, 0.045), inset 1px 1px 0 rgba(255, 248, 232, 0.05);
+  --neu-raised-sm: 5px 5px 12px rgba(4, 4, 3, 0.72), -4px -4px 10px rgba(255, 248, 232, 0.04), inset 1px 1px 0 rgba(255, 248, 232, 0.045);
+  --neu-raised-hover: 12px 12px 26px rgba(3, 3, 2, 0.86), -8px -8px 18px rgba(255, 248, 232, 0.055), 0 0 0 1px rgba(226, 195, 116, 0.36);
+  --neu-inset: inset 5px 5px 12px rgba(4, 4, 3, 0.82), inset -4px -4px 10px rgba(255, 248, 232, 0.04);
+  --neu-inset-sm: inset 3px 3px 8px rgba(4, 4, 3, 0.78), inset -3px -3px 7px rgba(255, 248, 232, 0.035);
+  --neu-pressed: inset 4px 4px 10px rgba(4, 4, 3, 0.84), inset -3px -3px 8px rgba(255, 248, 232, 0.045), 0 0 0 1px rgba(226, 195, 116, 0.55);
+  --neu-header: 0 12px 28px rgba(4, 4, 3, 0.78), 0 1px 0 rgba(255, 248, 232, 0.05);
+  --neu-bezel: 6px 6px 14px rgba(4, 4, 3, 0.80), -5px -5px 12px rgba(255, 248, 232, 0.045), inset 1px 1px 0 rgba(255, 248, 232, 0.05);
+  --neu-dock: 0 -10px 30px rgba(4, 4, 3, 0.84), inset 0 1px 0 rgba(255, 248, 232, 0.07);
+  --shadow-card: var(--neu-raised);
+  --shadow-card-hover: var(--neu-raised-hover);
+  --shadow-focus: 0 0 0 3px rgba(226, 195, 116, 0.65);
 }
 
 /* --- Dirección B: Terciopelo Negro & Oro Antiguo --- */

@@ -5,8 +5,10 @@
  */
 
 import {
+  buildOrderClaritySummary,
   buildProductWhatsAppPayload,
   formatPriceCOP,
+  getBranches,
   getDeliveryModes,
   getRelatedProducts,
   isValidWhatsAppNumber,
@@ -46,8 +48,13 @@ export function initModals({
   const modalQtyMinus = document.getElementById('modal-qty-minus');
   const modalQtyPlus = document.getElementById('modal-qty-plus');
   const modalDeliverySelect = document.getElementById('modal-delivery-type');
+  const modalBranchField = document.getElementById('modal-branch-field');
+  const modalBranchSelect = document.getElementById('modal-branch');
   const modalDateInput = document.getElementById('modal-delivery-date');
   const modalSubtotalEl = document.getElementById('modal-subtotal');
+  const modalPriceIncludesEl = document.getElementById('modal-price-includes');
+  const modalDeliveryClarityEl = document.getElementById('modal-delivery-clarity');
+  const modalStoreConfirmsEl = document.getElementById('modal-store-confirms');
   const modalAvailabilityEl = document.getElementById('modal-availability');
   const modalRelatedSection = document.getElementById('modal-related-section');
   const modalRelatedGrid = document.getElementById('modal-related-grid');
@@ -128,6 +135,45 @@ export function initModals({
       opt.value = mode.id;
       opt.textContent = mode.label;
       modalDeliverySelect.append(opt);
+    }
+  }
+
+  function populateModalBranches(catalog, product) {
+    if (!modalBranchSelect) return;
+    const allActive = getBranches(catalog);
+    const matching = Array.isArray(product?.branchIds) && product.branchIds.length > 0
+      ? allActive.filter((b) => product.branchIds.includes(b.id))
+      : allActive;
+    const branches = matching.length > 0 ? matching : allActive;
+
+    modalBranchSelect.replaceChildren();
+    for (const branch of branches) {
+      const opt = document.createElement('option');
+      opt.value = branch.id;
+      opt.textContent = branch.name;
+      modalBranchSelect.append(opt);
+    }
+    if (modalBranchField) {
+      modalBranchField.hidden = branches.length === 0;
+    }
+  }
+
+  function syncModalClarity() {
+    if (!activeCatalog || !activeProduct) return;
+    const clarity = buildOrderClaritySummary(activeCatalog, {
+      deliveryType: modalDeliverySelect ? modalDeliverySelect.value : 'domicilio',
+      branchIds: activeProduct.branchIds,
+      selectedBranchId: modalBranchSelect ? modalBranchSelect.value : '',
+      productIncludes: activeProduct.includes,
+    });
+    if (modalPriceIncludesEl) {
+      modalPriceIncludesEl.textContent = clarity.includesText;
+    }
+    if (modalDeliveryClarityEl) {
+      modalDeliveryClarityEl.textContent = `${clarity.deliveryCostText} Cobertura: ${clarity.coverageText}`;
+    }
+    if (modalStoreConfirmsEl) {
+      modalStoreConfirmsEl.textContent = clarity.storeConfirmsItems.join(' · ');
     }
   }
 
@@ -220,10 +266,12 @@ export function initModals({
     }
 
     populateDeliveryModes(catalog);
+    populateModalBranches(catalog, product);
     if (modalDateInput) {
       modalDateInput.min = getTodayIsoDate();
       modalDateInput.value = '';
     }
+    syncModalClarity();
     syncModalSubtotal();
     syncModalFavButton();
     renderRelatedProducts(catalog, product);
@@ -348,14 +396,26 @@ export function initModals({
     if (event.target === productModal) closeProductModal();
   });
 
+  if (modalDeliverySelect) {
+    modalDeliverySelect.addEventListener('change', syncModalClarity);
+  }
+  if (modalBranchSelect) {
+    modalBranchSelect.addEventListener('change', syncModalClarity);
+  }
+
   modalWaBtn.addEventListener('click', () => {
     if (!activeCatalog || !activeProduct) return;
     const deliveryType = modalDeliverySelect ? modalDeliverySelect.value : '';
     const deliveryDate = modalDateInput ? modalDateInput.value : '';
+    const selectedBranchId = modalBranchSelect ? modalBranchSelect.value : '';
+    const branchName = selectedBranchId
+      ? (getBranches(activeCatalog).find((b) => b.id === selectedBranchId)?.name || '')
+      : '';
     const payload = buildProductWhatsAppPayload(activeCatalog, activeProduct, {
       quantity: activeQty,
       deliveryType,
       deliveryDate,
+      branchName,
     });
     triggerWhatsAppAction(
       payload,
