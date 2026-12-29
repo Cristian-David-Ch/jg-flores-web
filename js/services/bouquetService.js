@@ -3,7 +3,7 @@
  * Sin dependencias del DOM para facilitar pruebas unitarias en Node.js.
  */
 
-import { buildWhatsAppUrl, formatDeliveryDetails, formatPriceCOP } from './catalogService.js';
+import { buildWhatsAppUrl, formatDeliveryDetails, formatPriceCOP } from './catalogService.js?v=49e8e2e6';
 
 const MAX_DEDICATION_LENGTH = 180;
 const DEFAULT_MAX_TOTAL_STEMS = 60;

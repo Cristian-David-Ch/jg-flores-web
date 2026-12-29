@@ -12,10 +12,10 @@ import {
   getDeliveryModes,
   getRelatedProducts,
   isValidWhatsAppNumber,
-} from '../services/catalogService.js';
-import { setDocumentTitle } from '../services/seoService.js';
-import { createProductMedia } from './illustrations.js';
-import { playCircularReveal, runMorphButtonAction } from './microInteractions.js';
+} from '../services/catalogService.js?v=49e8e2e6';
+import { setDocumentTitle } from '../services/seoService.js?v=49e8e2e6';
+import { createProductMedia } from './illustrations.js?v=49e8e2e6';
+import { playCircularReveal, runMorphButtonAction } from './microInteractions.js?v=49e8e2e6';
 
 const FOCUSABLE_SELECTOR = [
   'a[href]',

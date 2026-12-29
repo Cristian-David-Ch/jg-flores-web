@@ -8,9 +8,9 @@ import {
   formatPriceCOP,
   getCategorySummaries,
   getFeaturedProducts,
-} from '../services/catalogService.js';
-import { createProductMedia } from './illustrations.js';
-import { attachCircularWave, playCircularReveal } from './microInteractions.js';
+} from '../services/catalogService.js?v=49e8e2e6';
+import { createProductMedia } from './illustrations.js?v=49e8e2e6';
+import { attachCircularWave, playCircularReveal } from './microInteractions.js?v=49e8e2e6';
 
 const AUTOPLAY_MS = 5500;
 

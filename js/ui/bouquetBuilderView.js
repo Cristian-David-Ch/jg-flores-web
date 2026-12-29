@@ -11,14 +11,14 @@ import {
   getBranches,
   getDeliveryModes,
   isValidWhatsAppNumber,
-} from '../services/catalogService.js';
+} from '../services/catalogService.js?v=49e8e2e6';
 import {
   buildCustomBouquetWhatsAppPayload,
   calculateBouquetQuote,
   createQuoteReference,
   formatQuoteSummaryText,
-} from '../services/bouquetService.js';
-import { createBouquetPreviewSvg } from './illustrations.js';
+} from '../services/bouquetService.js?v=49e8e2e6';
+import { createBouquetPreviewSvg } from './illustrations.js?v=49e8e2e6';
 import {
   animateFlipReorder,
   attachCircularWave,
@@ -26,7 +26,7 @@ import {
   createMorphButton,
   playCircularReveal,
   runMorphButtonAction,
-} from './microInteractions.js';
+} from './microInteractions.js?v=49e8e2e6';
 
 const MAX_DEDICATION = 180;
 const STEM_STEP = 2;

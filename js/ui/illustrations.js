@@ -3,7 +3,7 @@
  * Construidas de forma segura mediante createElementNS (sin innerHTML).
  */
 
-import { resolveSiteAssetUrl } from '../config/env.js';
+import { resolveSiteAssetUrl } from '../config/env.js?v=49e8e2e6';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 

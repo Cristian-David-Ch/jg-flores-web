@@ -3,8 +3,8 @@
  * 100% construcción segura del DOM (createElement, textContent, replaceChildren).
  */
 
-import { createCareIcon } from './illustrations.js';
-import { attachCircularWave, playCircularReveal } from './microInteractions.js';
+import { createCareIcon } from './illustrations.js?v=49e8e2e6';
+import { attachCircularWave, playCircularReveal } from './microInteractions.js?v=49e8e2e6';
 
 export function initCareGuide({ catalog }) {
   const section = document.getElementById('cuidar-flores');

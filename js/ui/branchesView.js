@@ -2,8 +2,8 @@
  * Vistas de propuesta de valor (#nosotros) y sucursales (#sucursales).
  */
 
-import { buildBranchWhatsAppPayload, isValidWhatsAppNumber } from '../services/catalogService.js';
-import { createValueIcon } from './illustrations.js';
+import { buildBranchWhatsAppPayload, isValidWhatsAppNumber } from '../services/catalogService.js?v=49e8e2e6';
+import { createValueIcon } from './illustrations.js?v=49e8e2e6';
 
 export function renderValueProps(items = []) {
   const grid = document.getElementById('values-grid');

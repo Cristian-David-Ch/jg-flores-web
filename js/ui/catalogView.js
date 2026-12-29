@@ -11,14 +11,14 @@ import {
   getOccasions,
   getPriceRanges,
   isValidWhatsAppNumber,
-} from '../services/catalogService.js';
-import { createProductMedia } from './illustrations.js';
+} from '../services/catalogService.js?v=49e8e2e6';
+import { createProductMedia } from './illustrations.js?v=49e8e2e6';
 import {
   animateFlipReorder,
   attachCircularWave,
   createElasticSwitch,
   createMorphButton,
-} from './microInteractions.js';
+} from './microInteractions.js?v=49e8e2e6';
 
 function createProductCardElement({
   catalog,

@@ -2,7 +2,7 @@
  * Punto de entrada de la página web pública — v0.5.0 (Bloques 1–3).
  */
 
-import { resolveCatalogMode, resolveRuntimeConfig } from './config/env.js';
+import { resolveCatalogMode, resolveRuntimeConfig } from './config/env.js?v=49e8e2e6';
 import {
   buildGeneralWhatsAppPayload,
   buildOrderClaritySummary,
@@ -11,23 +11,23 @@ import {
   getDeliveryModes,
   isValidWhatsAppNumber,
   loadCatalog,
-} from './services/catalogService.js';
-import { createFavoritesStore } from './services/favoritesService.js';
-import { syncSeoMetadata } from './services/seoService.js';
-import { createWhatsAppIcon } from './ui/illustrations.js';
-import { initCatalogView, initFeaturedPreview } from './ui/catalogView.js';
-import { initModals } from './ui/modalView.js';
-import { renderBranches, renderValueProps } from './ui/branchesView.js';
-import { initNavigation } from './ui/navigation.js';
+} from './services/catalogService.js?v=49e8e2e6';
+import { createFavoritesStore } from './services/favoritesService.js?v=49e8e2e6';
+import { syncSeoMetadata } from './services/seoService.js?v=49e8e2e6';
+import { createWhatsAppIcon } from './ui/illustrations.js?v=49e8e2e6';
+import { initCatalogView, initFeaturedPreview } from './ui/catalogView.js?v=49e8e2e6';
+import { initModals } from './ui/modalView.js?v=49e8e2e6';
+import { renderBranches, renderValueProps } from './ui/branchesView.js?v=49e8e2e6';
+import { initNavigation } from './ui/navigation.js?v=49e8e2e6';
 import {
   initHeroSlider,
   initScrollProgress,
   initScrollReveal,
   renderCollectionsStrip,
-} from './ui/motionView.js';
-import { initBouquetBuilder } from './ui/bouquetBuilderView.js';
-import { initCareGuide } from './ui/careGuideView.js';
-import { renderTrustSection } from './ui/trustView.js';
+} from './ui/motionView.js?v=49e8e2e6';
+import { initBouquetBuilder } from './ui/bouquetBuilderView.js?v=49e8e2e6';
+import { initCareGuide } from './ui/careGuideView.js?v=49e8e2e6';
+import { renderTrustSection } from './ui/trustView.js?v=49e8e2e6';
 
 const GENERAL_WA_BUTTON_IDS = [
   'header-wa-btn',

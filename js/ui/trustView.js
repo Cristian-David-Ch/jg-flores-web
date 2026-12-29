@@ -4,8 +4,8 @@
  * 100% construcción segura del DOM (createElement, textContent, replaceChildren).
  */
 
-import { resolveSiteAssetUrl } from '../config/env.js';
-import { attachCircularWave } from './microInteractions.js';
+import { resolveSiteAssetUrl } from '../config/env.js?v=49e8e2e6';
+import { attachCircularWave } from './microInteractions.js?v=49e8e2e6';
 
 export function renderTrustSection({ catalog, basePath = './' }) {
   const section = document.getElementById('politicas-faq');
