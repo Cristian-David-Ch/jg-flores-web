@@ -7,6 +7,7 @@ import { createValueIcon } from './illustrations.js';
 
 export function renderValueProps(items = []) {
   const grid = document.getElementById('values-grid');
+  if (!grid) return;
   grid.replaceChildren();
 
   if (!Array.isArray(items) || items.length === 0) {
@@ -44,6 +45,7 @@ export function renderBranches({
   whatsappAllowed = true,
 }) {
   const grid = document.getElementById('branches-grid');
+  if (!grid) return;
   grid.replaceChildren();
 
   if (!Array.isArray(branches) || branches.length === 0) {

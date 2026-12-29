@@ -11,12 +11,15 @@ export function initNavigation() {
   const fab = document.getElementById('fab-wa-btn');
   const hero = document.getElementById('inicio');
   const navLinks = [...document.querySelectorAll('[data-nav-link]')];
+  const pageLinks = [...document.querySelectorAll('[data-nav-page]')];
+  const currentPage = String(document.documentElement?.dataset?.page ?? '').trim().toLowerCase();
   const mobileQuery = window.matchMedia('(max-width: 767px)');
 
-  let isHeroInView = true;
+  let isHeroInView = Boolean(hero);
   let isModalHidden = false;
 
   function setMenuOpen(open) {
+    if (!mobileNav || !menuToggle) return;
     mobileNav.setAttribute('data-open', String(open));
     menuToggle.setAttribute('aria-expanded', String(open));
     menuToggle.setAttribute('data-open', String(open));
@@ -31,10 +34,12 @@ export function initNavigation() {
     const shouldShow = mobileQuery.matches ? scrolledPastHero : true;
     const effectiveVisible = shouldShow && !isModalHidden;
 
-    fab.setAttribute('data-visible', String(shouldShow));
-    fab.setAttribute('data-modal-hidden', String(isModalHidden));
-    fab.setAttribute('aria-hidden', String(!effectiveVisible));
-    fab.tabIndex = effectiveVisible ? 0 : -1;
+    if (fab) {
+      fab.setAttribute('data-visible', String(shouldShow));
+      fab.setAttribute('data-modal-hidden', String(isModalHidden));
+      fab.setAttribute('aria-hidden', String(!effectiveVisible));
+      fab.tabIndex = effectiveVisible ? 0 : -1;
+    }
 
     if (mobileDock) {
       mobileDock.setAttribute('data-modal-hidden', String(isModalHidden));
@@ -45,20 +50,22 @@ export function initNavigation() {
     }
   }
 
-  menuToggle.addEventListener('click', () => {
-    setMenuOpen(mobileNav.getAttribute('data-open') !== 'true');
-  });
+  if (menuToggle && mobileNav) {
+    menuToggle.addEventListener('click', () => {
+      setMenuOpen(mobileNav.getAttribute('data-open') !== 'true');
+    });
 
-  mobileNav.querySelectorAll('a, button').forEach((el) => {
-    el.addEventListener('click', () => setMenuOpen(false));
-  });
+    mobileNav.querySelectorAll('a, button').forEach((el) => {
+      el.addEventListener('click', () => setMenuOpen(false));
+    });
 
-  document.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape' && mobileNav.getAttribute('data-open') === 'true') {
-      setMenuOpen(false);
-      menuToggle.focus();
-    }
-  });
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && mobileNav.getAttribute('data-open') === 'true') {
+        setMenuOpen(false);
+        menuToggle.focus();
+      }
+    });
+  }
 
   // Observa la portada para activar el botón flotante al bajar en móvil
   if (typeof IntersectionObserver === 'function' && hero) {
@@ -92,19 +99,28 @@ export function initNavigation() {
     window.addEventListener('resize', updateFabVisibility, { passive: true });
   }
 
-  // Resaltado discreto de la sección activa en navegación y dock móvil
-  const sectionIds = [
-    'inicio',
-    'colecciones',
-    'catalogo',
-    'armar-ramo',
-    'cuidar-flores',
-    'nosotros',
-    'politicas-faq',
-    'sucursales',
-    'contacto',
-  ];
-  if (typeof IntersectionObserver === 'function') {
+  // Modo multipágina: marca el enlace correspondiente con aria-current="page"
+  if (currentPage && pageLinks.length > 0) {
+    for (const link of pageLinks) {
+      if (link.dataset.navPage === currentPage) {
+        link.setAttribute('aria-current', 'page');
+      } else {
+        link.removeAttribute('aria-current');
+      }
+    }
+  } else if (typeof IntersectionObserver === 'function' && navLinks.length > 0) {
+    // Resaltado discreto de la sección activa (solo modo de una sola página)
+    const sectionIds = [
+      'inicio',
+      'colecciones',
+      'catalogo',
+      'armar-ramo',
+      'cuidar-flores',
+      'nosotros',
+      'politicas-faq',
+      'sucursales',
+      'contacto',
+    ];
     const sectionObserver = new IntersectionObserver(
       (entries) => {
         const visible = entries.find((entry) => entry.isIntersecting);

@@ -14,15 +14,24 @@ export const DEFAULT_CATALOG_URL = './data/catalog.mock.json';
 
 const VALID_MODES = new Set(Object.values(APP_ENV_MODES));
 
+const SAFE_RELATIVE_DATA_URL_RE = /^(?:\.\/|\.\.\/)data\/[A-Za-z0-9._-]+\.json$/;
+
 function isSafeRelativeDataUrl(rawUrl) {
   if (typeof rawUrl !== 'string') return false;
+  return SAFE_RELATIVE_DATA_URL_RE.test(rawUrl.trim());
+}
+
+/**
+ * Resuelve la ruta de un recurso relativo al directorio raíz del sitio (./ o ../).
+ */
+export function resolveSiteAssetUrl(rawUrl, basePath = './') {
+  if (typeof rawUrl !== 'string') return '';
   const trimmed = rawUrl.trim();
-  return (
-    trimmed.startsWith('./data/') &&
-    trimmed.endsWith('.json') &&
-    !trimmed.includes('..') &&
-    !trimmed.includes('\\')
-  );
+  if (!trimmed) return '';
+  if (basePath === '../' && trimmed.startsWith('./')) {
+    return `../${trimmed.slice(2)}`;
+  }
+  return trimmed;
 }
 
 /**
@@ -32,13 +41,21 @@ export function resolveRuntimeConfig({ dataset = {} } = {}) {
   const rawEnv = String(dataset.appEnv ?? '').trim().toLowerCase();
   const env = VALID_MODES.has(rawEnv) ? rawEnv : APP_ENV_MODES.PILOT;
 
+  const basePath = dataset.basePath === '../' ? '../' : './';
+  const page = String(dataset.page ?? 'inicio').trim().toLowerCase() || 'inicio';
+  const fallbackCatalogUrl = basePath === './'
+    ? DEFAULT_CATALOG_URL
+    : `${basePath}data/catalog.mock.json`;
+
   const rawCatalogUrl = dataset.catalogUrl;
   const catalogUrl = isSafeRelativeDataUrl(rawCatalogUrl)
     ? rawCatalogUrl.trim()
-    : DEFAULT_CATALOG_URL;
+    : fallbackCatalogUrl;
 
   return {
     env,
+    basePath,
+    page,
     catalogUrl,
     isDevelopment: env === APP_ENV_MODES.DEVELOPMENT,
     isPilot: env === APP_ENV_MODES.PILOT,

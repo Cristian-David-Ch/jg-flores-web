@@ -4,9 +4,10 @@
  * 100% construcción segura del DOM (createElement, textContent, replaceChildren).
  */
 
+import { resolveSiteAssetUrl } from '../config/env.js';
 import { attachCircularWave } from './microInteractions.js';
 
-export function renderTrustSection({ catalog }) {
+export function renderTrustSection({ catalog, basePath = './' }) {
   const section = document.getElementById('politicas-faq');
   const policiesGrid = document.getElementById('policies-grid');
   const faqList = document.getElementById('faq-list');
@@ -111,7 +112,7 @@ export function renderTrustSection({ catalog }) {
         fig.className = 'gallery-card';
 
         const img = document.createElement('img');
-        img.src = photo.url;
+        img.src = resolveSiteAssetUrl(photo.url, basePath);
         img.alt = photo.alt || 'Trabajo realizado por J&G Flores';
         img.width = 960;
         img.height = 720;

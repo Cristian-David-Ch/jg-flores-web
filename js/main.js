@@ -15,7 +15,7 @@ import {
 import { createFavoritesStore } from './services/favoritesService.js';
 import { syncSeoMetadata } from './services/seoService.js';
 import { createWhatsAppIcon } from './ui/illustrations.js';
-import { initCatalogView } from './ui/catalogView.js';
+import { initCatalogView, initFeaturedPreview } from './ui/catalogView.js';
 import { initModals } from './ui/modalView.js';
 import { renderBranches, renderValueProps } from './ui/branchesView.js';
 import { initNavigation } from './ui/navigation.js';
@@ -43,6 +43,7 @@ function createNotifier() {
   let timer = null;
 
   return function showToast(message) {
+    if (!toastEl) return;
     toastEl.textContent = message;
     toastEl.setAttribute('data-visible', 'true');
     clearTimeout(timer);
@@ -53,11 +54,16 @@ function createNotifier() {
 }
 
 function hydrateBrand(catalog, catalogMode, branchCount) {
-  document.getElementById('brand-name').textContent = catalog.brand.brandName;
-  document.getElementById('brand-monogram').textContent = catalog.brand.monogram;
-  document.getElementById('hero-title').textContent = catalog.brand.brandName;
-  document.getElementById('hero-tagline').textContent = catalog.brand.tagline;
-  document.getElementById('footer-brand').textContent = catalog.brand.brandName;
+  const setText = (id, text) => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = text;
+  };
+
+  setText('brand-name', catalog.brand.brandName);
+  setText('brand-monogram', catalog.brand.monogram);
+  setText('hero-title', catalog.brand.brandName);
+  setText('hero-tagline', catalog.brand.tagline);
+  setText('footer-brand', catalog.brand.brandName);
 
   if (catalog.brand.theme) {
     document.documentElement.setAttribute('data-theme', catalog.brand.theme);
@@ -66,19 +72,19 @@ function hydrateBrand(catalog, catalogMode, branchCount) {
   const branchLabel = branchCount === 1
     ? 'Cobertura desde 1 sucursal'
     : `Cobertura desde ${branchCount} sucursales`;
-  const marqueePrimary = document.getElementById('marquee-branches-primary');
-  const marqueeClone = document.getElementById('marquee-branches-clone');
-  if (marqueePrimary) marqueePrimary.textContent = branchLabel;
-  if (marqueeClone) marqueeClone.textContent = branchLabel;
+  setText('marquee-branches-primary', branchLabel);
+  setText('marquee-branches-clone', branchLabel);
 
   const banner = document.getElementById('mock-banner');
   const footerNote = document.getElementById('footer-note');
 
-  if (catalogMode.showMockBanner) {
-    banner.textContent = catalogMode.bannerText;
-    banner.hidden = false;
-  } else {
-    banner.hidden = true;
+  if (banner) {
+    if (catalogMode.showMockBanner) {
+      banner.textContent = catalogMode.bannerText;
+      banner.hidden = false;
+    } else {
+      banner.hidden = true;
+    }
   }
 
   if (footerNote) {
@@ -139,12 +145,19 @@ function showLoadError(error, onRetry) {
   const builderTotal = document.getElementById('builder-total');
   if (builderTotal) builderTotal.textContent = 'Pendiente';
 
-  const grid = document.getElementById('catalog-grid');
-  if (grid) {
+  const fallbackContainers = [
+    ['catalog-grid', 'Usa el botón "Reintentar carga" en la parte superior para volver a consultar el catálogo.'],
+    ['home-featured-grid', 'Usa el botón "Reintentar carga" en la parte superior para ver los arreglos destacados.'],
+    ['branches-grid', 'Usa el botón "Reintentar carga" para consultar las sucursales y horarios.'],
+    ['care-steps-grid', 'Usa el botón "Reintentar carga" para cargar la guía de cuidado floral.'],
+  ];
+  for (const [id, message] of fallbackContainers) {
+    const node = document.getElementById(id);
+    if (!node) continue;
     const fallback = document.createElement('p');
     fallback.className = 'module-pending';
-    fallback.textContent = 'Usa el botón "Reintentar carga" en la parte superior para volver a consultar el catálogo.';
-    grid.replaceChildren(fallback);
+    fallback.textContent = message;
+    node.replaceChildren(fallback);
   }
 
   setGeneralWhatsAppButtonsState(false);
@@ -166,12 +179,16 @@ async function init() {
 
   let activeFavoritesStore = createFavoritesStore('jg-flores');
   let catalogView = { syncFavoritesUI() {}, selectCategory() {} };
+  let featuredPreview = { syncFavoritesUI() {} };
 
   const modals = initModals({
     onModalToggle: (isOpen) => navigation.setModalHidden(isOpen),
     onNotify: showToast,
     favoritesStore: activeFavoritesStore,
-    onFavoritesChange: () => catalogView.syncFavoritesUI(),
+    onFavoritesChange: () => {
+      catalogView.syncFavoritesUI();
+      featuredPreview.syncFavoritesUI();
+    },
   });
 
   initScrollProgress();
@@ -221,7 +238,18 @@ async function init() {
 
       wireGeneralWhatsAppButtons(catalog, requestWhatsApp);
 
+      const hasFullCatalog = Boolean(document.getElementById('catalog-grid'));
       let collectionsStrip = { setActiveCategory() {} };
+
+      const navigateToCategory = (categoryId) => {
+        if (hasFullCatalog) {
+          catalogView.selectCategory(categoryId, { scrollToCatalog: true });
+          return;
+        }
+        window.location.assign(
+          `${runtimeConfig.basePath}catalogo/?categoria=${encodeURIComponent(categoryId)}`
+        );
+      };
 
       catalogView = initCatalogView({
         catalog,
@@ -233,9 +261,18 @@ async function init() {
         whatsappAllowed,
       });
 
+      featuredPreview = initFeaturedPreview({
+        catalog,
+        onSelectProduct: (product, triggerEl) => modals.openProductModal(catalog, product, triggerEl),
+        onRequestWhatsApp: requestWhatsApp,
+        onNotify: showToast,
+        favoritesStore: activeFavoritesStore,
+        whatsappAllowed,
+      });
+
       collectionsStrip = renderCollectionsStrip({
         catalog,
-        onSelectCategory: (categoryId) => catalogView.selectCategory(categoryId, { scrollToCatalog: true }),
+        onSelectCategory: navigateToCategory,
       });
 
       initHeroSlider({
@@ -243,7 +280,7 @@ async function init() {
         onConsultProduct: (product, triggerEl) => {
           requestWhatsApp(buildProductWhatsAppPayload(catalog, product), triggerEl);
         },
-        onExploreCategory: (categoryId) => catalogView.selectCategory(categoryId, { scrollToCatalog: true }),
+        onExploreCategory: navigateToCategory,
       });
 
       initBouquetBuilder({
@@ -255,7 +292,7 @@ async function init() {
 
       initCareGuide({ catalog });
       renderValueProps(catalog.valueProps || []);
-      renderTrustSection({ catalog });
+      renderTrustSection({ catalog, basePath: runtimeConfig.basePath });
 
       renderBranches({
         catalog,

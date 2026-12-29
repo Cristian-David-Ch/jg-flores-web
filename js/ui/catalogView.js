@@ -7,6 +7,7 @@ import {
   buildProductWhatsAppPayload,
   filterProducts,
   formatPriceCOP,
+  getFeaturedProducts,
   getOccasions,
   getPriceRanges,
   isValidWhatsAppNumber,
@@ -18,6 +19,191 @@ import {
   createElasticSwitch,
   createMorphButton,
 } from './microInteractions.js';
+
+function createProductCardElement({
+  catalog,
+  product,
+  categoryMap,
+  favoritesStore,
+  canOrderWhatsApp,
+  onSelectProduct,
+  onRequestWhatsApp,
+  onNotify,
+  onToggleFavorite = () => {},
+}) {
+  const card = document.createElement('article');
+  card.className = product.featured
+    ? 'product-card product-card--featured'
+    : 'product-card';
+  card.dataset.productId = product.id;
+  attachCircularWave(card);
+
+  const media = document.createElement('div');
+  media.className = 'product-media';
+  media.append(createProductMedia(product));
+
+  if (product.featured) {
+    const badge = document.createElement('span');
+    badge.className = 'featured-badge';
+    badge.textContent = 'Destacado';
+    media.append(badge);
+  }
+
+  if (favoritesStore) {
+    const isFav = favoritesStore.has(product.id);
+    const favBtn = document.createElement('button');
+    favBtn.type = 'button';
+    favBtn.className = 'fav-btn';
+    favBtn.setAttribute('aria-pressed', String(isFav));
+    favBtn.setAttribute(
+      'aria-label',
+      isFav ? 'Quitar de favoritos' : 'Guardar en favoritos'
+    );
+    favBtn.textContent = isFav ? '★' : '☆';
+    favBtn.addEventListener('click', (event) => {
+      event.stopPropagation();
+      const nextFav = favoritesStore.toggle(product.id);
+      onToggleFavorite(product, nextFav);
+      onNotify(
+        nextFav
+          ? `"${product.name}" guardado en favoritos.`
+          : `"${product.name}" quitado de favoritos.`
+      );
+    });
+    media.append(favBtn);
+  }
+
+  const body = document.createElement('div');
+  body.className = 'product-body';
+
+  const metaRow = document.createElement('div');
+  metaRow.className = 'product-meta-row';
+
+  const chip = document.createElement('span');
+  chip.className = 'category-chip';
+  chip.textContent = categoryMap.get(product.categoryId)?.name || 'Arreglo';
+  metaRow.append(chip);
+
+  if (product.availabilityLabel) {
+    const avail = document.createElement('span');
+    avail.className = product.stockStatus === 'made_to_order'
+      ? 'availability-chip availability-chip--order'
+      : 'availability-chip';
+    avail.textContent = product.availabilityLabel;
+    metaRow.append(avail);
+  }
+
+  const title = document.createElement('h3');
+  title.className = 'product-title';
+  title.textContent = product.name;
+
+  const summary = document.createElement('p');
+  summary.className = 'product-summary';
+  summary.textContent = product.shortDescription;
+
+  const clarityLine = document.createElement('p');
+  clarityLine.className = 'product-clarity-line';
+  const cleanIncludes = Array.isArray(product.includes)
+    ? product.includes.map((item) => String(item ?? '').trim()).filter(Boolean)
+    : [];
+  const firstInclude = cleanIncludes[0] || 'Presentación y tarjeta';
+  const extraCount = cleanIncludes.length > 1 ? ` (+${cleanIncludes.length - 1})` : '';
+  clarityLine.textContent = `Incluye ${firstInclude}${extraCount} · Domicilio según zona · Recoger $0`;
+
+  const footer = document.createElement('div');
+  footer.className = 'product-footer';
+
+  const price = document.createElement('p');
+  price.className = 'product-price tabular';
+  price.textContent = formatPriceCOP(product.price);
+
+  const actions = document.createElement('div');
+  actions.className = 'product-actions';
+
+  const detailBtn = document.createElement('button');
+  detailBtn.type = 'button';
+  detailBtn.className = 'btn btn--secondary btn--compact';
+  detailBtn.textContent = 'Ver detalle';
+  detailBtn.addEventListener('click', () => onSelectProduct(product, detailBtn));
+
+  const orderBtn = document.createElement('button');
+  orderBtn.type = 'button';
+  orderBtn.className = 'btn btn--whatsapp btn--compact';
+  orderBtn.textContent = 'Pedir por WhatsApp';
+  orderBtn.disabled = !canOrderWhatsApp;
+  orderBtn.setAttribute('aria-disabled', String(!canOrderWhatsApp));
+  createMorphButton(orderBtn);
+  orderBtn.addEventListener('click', () => {
+    onRequestWhatsApp(buildProductWhatsAppPayload(catalog, product), orderBtn);
+  });
+
+  actions.append(detailBtn, orderBtn);
+  footer.append(price, actions);
+  body.append(metaRow, title, summary, clarityLine, footer);
+  card.append(media, body);
+  return card;
+}
+
+export function initFeaturedPreview({
+  catalog,
+  containerId = 'home-featured-grid',
+  limit = 3,
+  onSelectProduct,
+  onRequestWhatsApp,
+  onNotify = () => {},
+  favoritesStore = null,
+  whatsappAllowed = true,
+}) {
+  const grid = document.getElementById(containerId);
+  if (!grid) return { syncFavoritesUI() {} };
+
+  const categoryMap = new Map(catalog.categories.map((cat) => [cat.id, cat]));
+  const canOrderWhatsApp = whatsappAllowed && isValidWhatsAppNumber(catalog.brand?.whatsappNumber);
+  const featured = getFeaturedProducts(catalog).slice(0, limit);
+  const items = featured.length > 0 ? featured : catalog.products.slice(0, limit);
+  const cardCache = new Map();
+
+  function syncFavoritesUI() {
+    for (const [productId, card] of cardCache.entries()) {
+      const btn = card.querySelector('.fav-btn');
+      if (!btn || !favoritesStore) continue;
+      const isFav = favoritesStore.has(productId);
+      btn.setAttribute('aria-pressed', String(isFav));
+      btn.setAttribute(
+        'aria-label',
+        isFav ? 'Quitar de favoritos' : 'Guardar en favoritos'
+      );
+      btn.textContent = isFav ? '★' : '☆';
+    }
+  }
+
+  grid.replaceChildren();
+  if (items.length === 0) {
+    const pending = document.createElement('p');
+    pending.className = 'module-pending';
+    pending.textContent = 'Pronto publicaremos nuestros arreglos destacados.';
+    grid.append(pending);
+    return { syncFavoritesUI };
+  }
+
+  for (const product of items) {
+    const card = createProductCardElement({
+      catalog,
+      product,
+      categoryMap,
+      favoritesStore,
+      canOrderWhatsApp,
+      onSelectProduct,
+      onRequestWhatsApp,
+      onNotify,
+      onToggleFavorite: syncFavoritesUI,
+    });
+    cardCache.set(product.id, card);
+    grid.append(card);
+  }
+
+  return { syncFavoritesUI };
+}
 
 export function initCatalogView({
   catalog,
@@ -39,6 +225,14 @@ export function initCatalogView({
   const searchInput = document.getElementById('catalog-search');
   const clearBtn = document.getElementById('catalog-search-clear');
 
+  if (!grid || !filterBar) {
+    return {
+      selectCategory() {},
+      resetAllFilters() {},
+      syncFavoritesUI() {},
+    };
+  }
+
   const categoryMap = new Map(catalog.categories.map((cat) => [cat.id, cat]));
   const priceRanges = getPriceRanges(catalog);
   const occasions = getOccasions(catalog);
@@ -55,10 +249,54 @@ export function initCatalogView({
     favoritesOnly: false,
   };
 
+  // Hidrata filtros iniciales desde query string (?categoria=, ?ocasion=, ?precio=, ?q=, ?favoritos=, ?destacados=)
+  if (typeof window !== 'undefined' && window.location?.search) {
+    const params = new URLSearchParams(window.location.search);
+    const catParam = params.get('categoria');
+    if (catParam) {
+      const catMatch = catalog.categories.find(
+        (cat) => cat.id === catParam || cat.slug === catParam
+      );
+      if (catMatch) state.categoryId = catMatch.id;
+    }
+
+    const occParam = params.get('ocasion');
+    if (occParam) {
+      const occMatch = occasions.find(
+        (occ) => occ.id === occParam || occ.slug === occParam
+      );
+      if (occMatch) state.occasionId = occMatch.id;
+    }
+
+    const priceParam = params.get('precio');
+    if (priceParam && priceRanges.some((opt) => opt.id === priceParam)) {
+      state.priceRange = priceParam;
+    }
+
+    const queryParam = params.get('q');
+    if (queryParam && queryParam.trim().length > 0) {
+      state.query = queryParam.trim();
+      if (searchInput) searchInput.value = state.query;
+    }
+
+    const favParam = params.get('favoritos');
+    if (favParam === '1' || favParam === 'true') {
+      state.favoritesOnly = true;
+    }
+
+    const featParam = params.get('destacados');
+    if (featParam === '1' || featParam === 'true') {
+      state.featuredOnly = true;
+    }
+  }
+
   let featuredSwitchEl = null;
 
   function updateClearVisibility() {
-    clearBtn.hidden = state.query.trim().length === 0;
+    if (!clearBtn || !searchInput) return;
+    const hasQuery = state.query.trim().length > 0;
+    clearBtn.hidden = !hasQuery;
+    searchInput.closest('.search-field')?.classList.toggle('has-query', hasQuery);
   }
 
   function syncFavoritesUI() {
@@ -122,12 +360,12 @@ export function initCatalogView({
     state.sortBy = 'featured';
     state.featuredOnly = false;
     state.favoritesOnly = false;
-    searchInput.value = '';
+    if (searchInput) searchInput.value = '';
     updateClearVisibility();
     syncFilterButtons();
     renderProducts();
     onCategoryChange('all');
-    searchInput.focus();
+    searchInput?.focus();
   }
 
   function renderFeaturedToggle() {
@@ -231,120 +469,22 @@ export function initCatalogView({
   }
 
   function buildProductCard(product) {
-    const card = document.createElement('article');
-    card.className = product.featured
-      ? 'product-card product-card--featured'
-      : 'product-card';
-    card.dataset.productId = product.id;
-    attachCircularWave(card);
-
-    const media = document.createElement('div');
-    media.className = 'product-media';
-    media.append(createProductMedia(product));
-
-    if (product.featured) {
-      const badge = document.createElement('span');
-      badge.className = 'featured-badge';
-      badge.textContent = 'Destacado';
-      media.append(badge);
-    }
-
-    if (favoritesStore) {
-      const isFav = favoritesStore.has(product.id);
-      const favBtn = document.createElement('button');
-      favBtn.type = 'button';
-      favBtn.className = 'fav-btn';
-      favBtn.setAttribute('aria-pressed', String(isFav));
-      favBtn.setAttribute(
-        'aria-label',
-        isFav ? 'Quitar de favoritos' : 'Guardar en favoritos'
-      );
-      favBtn.textContent = isFav ? '★' : '☆';
-      favBtn.addEventListener('click', (event) => {
-        event.stopPropagation();
-        const nextFav = favoritesStore.toggle(product.id);
+    return createProductCardElement({
+      catalog,
+      product,
+      categoryMap,
+      favoritesStore,
+      canOrderWhatsApp,
+      onSelectProduct,
+      onRequestWhatsApp,
+      onNotify,
+      onToggleFavorite: () => {
         syncFavoritesUI();
-        onNotify(
-          nextFav
-            ? `"${product.name}" guardado en favoritos.`
-            : `"${product.name}" quitado de favoritos.`
-        );
         if (state.favoritesOnly) {
           renderProducts();
         }
-      });
-      media.append(favBtn);
-    }
-
-    const body = document.createElement('div');
-    body.className = 'product-body';
-
-    const metaRow = document.createElement('div');
-    metaRow.className = 'product-meta-row';
-
-    const chip = document.createElement('span');
-    chip.className = 'category-chip';
-    chip.textContent = categoryMap.get(product.categoryId)?.name || 'Arreglo';
-    metaRow.append(chip);
-
-    if (product.availabilityLabel) {
-      const avail = document.createElement('span');
-      avail.className = product.stockStatus === 'made_to_order'
-        ? 'availability-chip availability-chip--order'
-        : 'availability-chip';
-      avail.textContent = product.availabilityLabel;
-      metaRow.append(avail);
-    }
-
-    const title = document.createElement('h3');
-    title.className = 'product-title';
-    title.textContent = product.name;
-
-    const summary = document.createElement('p');
-    summary.className = 'product-summary';
-    summary.textContent = product.shortDescription;
-
-    const clarityLine = document.createElement('p');
-    clarityLine.className = 'product-clarity-line';
-    const cleanIncludes = Array.isArray(product.includes)
-      ? product.includes.map((item) => String(item ?? '').trim()).filter(Boolean)
-      : [];
-    const firstInclude = cleanIncludes[0] || 'Presentación y tarjeta';
-    const extraCount = cleanIncludes.length > 1 ? ` (+${cleanIncludes.length - 1})` : '';
-    clarityLine.textContent = `Incluye ${firstInclude}${extraCount} · Domicilio según zona · Recoger $0`;
-
-    const footer = document.createElement('div');
-    footer.className = 'product-footer';
-
-    const price = document.createElement('p');
-    price.className = 'product-price tabular';
-    price.textContent = formatPriceCOP(product.price);
-
-    const actions = document.createElement('div');
-    actions.className = 'product-actions';
-
-    const detailBtn = document.createElement('button');
-    detailBtn.type = 'button';
-    detailBtn.className = 'btn btn--secondary btn--compact';
-    detailBtn.textContent = 'Ver detalle';
-    detailBtn.addEventListener('click', () => onSelectProduct(product, detailBtn));
-
-    const orderBtn = document.createElement('button');
-    orderBtn.type = 'button';
-    orderBtn.className = 'btn btn--whatsapp btn--compact';
-    orderBtn.textContent = 'Pedir por WhatsApp';
-    orderBtn.disabled = !canOrderWhatsApp;
-    orderBtn.setAttribute('aria-disabled', String(!canOrderWhatsApp));
-    createMorphButton(orderBtn);
-    orderBtn.addEventListener('click', () => {
-      onRequestWhatsApp(buildProductWhatsAppPayload(catalog, product), orderBtn);
+      },
     });
-
-    actions.append(detailBtn, orderBtn);
-    footer.append(price, actions);
-    body.append(metaRow, title, summary, clarityLine, footer);
-    card.append(media, body);
-    return card;
   }
 
   function getOrCreateCard(product) {
@@ -367,7 +507,9 @@ export function initCatalogView({
       occasions
     );
     const total = catalog.products.length;
-    counter.textContent = `Mostrando ${filtered.length} de ${total} arreglos`;
+    if (counter) {
+      counter.textContent = `Mostrando ${filtered.length} de ${total} arreglos`;
+    }
 
     if (filtered.length === 0) {
       grid.replaceChildren();
@@ -385,19 +527,23 @@ export function initCatalogView({
     );
   }
 
-  searchInput.addEventListener('input', () => {
-    state.query = searchInput.value;
-    updateClearVisibility();
-    renderProducts();
-  });
+  if (searchInput) {
+    searchInput.addEventListener('input', () => {
+      state.query = searchInput.value;
+      updateClearVisibility();
+      renderProducts();
+    });
+  }
 
-  clearBtn.addEventListener('click', () => {
-    state.query = '';
-    searchInput.value = '';
-    updateClearVisibility();
-    renderProducts();
-    searchInput.focus();
-  });
+  if (clearBtn) {
+    clearBtn.addEventListener('click', () => {
+      state.query = '';
+      if (searchInput) searchInput.value = '';
+      updateClearVisibility();
+      renderProducts();
+      searchInput?.focus();
+    });
+  }
 
   if (sortSelect) {
     sortSelect.addEventListener('change', () => {

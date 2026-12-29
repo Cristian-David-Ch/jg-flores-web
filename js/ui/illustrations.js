@@ -3,6 +3,8 @@
  * Construidas de forma segura mediante createElementNS (sin innerHTML).
  */
 
+import { resolveSiteAssetUrl } from '../config/env.js';
+
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
 function svgEl(tag, attrs = {}) {
@@ -73,10 +75,13 @@ function buildFloralSvg(type) {
  * Devuelve una fotografía real (<img loading="lazy|eager">) si image.url está definida,
  * con respaldo automático a la ilustración floral SVG si falla la descarga.
  */
-export function createProductMedia(product, { eager = false } = {}) {
+export function createProductMedia(product, {
+  eager = false,
+  basePath = (typeof document !== 'undefined' ? document.documentElement?.dataset?.basePath : './') || './',
+} = {}) {
   if (product.image?.url) {
     const img = document.createElement('img');
-    img.src = product.image.url;
+    img.src = resolveSiteAssetUrl(product.image.url, basePath);
     img.alt = product.image.alt || product.name;
     img.width = 960;
     img.height = 720;

@@ -63,6 +63,7 @@ export function initModals({
   const waClose = document.getElementById('wa-modal-close');
   const waCopyBtn = document.getElementById('wa-copy-btn');
 
+  const initialDocumentTitle = typeof document !== 'undefined' ? document.title : '';
   let activeCatalog = null;
   let activeProduct = null;
   let productTrigger = null;
@@ -71,15 +72,23 @@ export function initModals({
   let waAllowed = true;
   let activeQty = 1;
 
+  function isProductOpen() {
+    return Boolean(productModal && !productModal.hidden);
+  }
+
+  function isWaOpen() {
+    return Boolean(waModal && !waModal.hidden);
+  }
+
   function notifyModalState() {
-    const isAnyOpen = !productModal.hidden || !waModal.hidden;
+    const isAnyOpen = isProductOpen() || isWaOpen();
     document.body.classList.toggle('no-scroll', isAnyOpen);
     onModalToggle(isAnyOpen);
   }
 
   function getActiveDialog() {
-    if (!waModal.hidden) return waModal.querySelector('.modal-dialog');
-    if (!productModal.hidden) return productModal.querySelector('.modal-dialog');
+    if (isWaOpen()) return waModal.querySelector('.modal-dialog');
+    if (isProductOpen()) return productModal.querySelector('.modal-dialog');
     return null;
   }
 
@@ -226,6 +235,7 @@ export function initModals({
   }
 
   function openProductModal(catalog, product, triggerEl) {
+    if (!productModal) return;
     activeCatalog = catalog;
     activeProduct = product;
     activeQty = 1;
@@ -286,16 +296,20 @@ export function initModals({
     notifyModalState();
     setDocumentTitle(product.name, catalog.brand?.brandName);
     playCircularReveal(productModal.querySelector('.modal-dialog'), 50, 50);
-    productClose.focus();
+    productClose?.focus();
   }
 
   function closeProductModal() {
-    if (productModal.hidden) return;
+    if (!productModal || productModal.hidden) return;
     productModal.hidden = true;
     const brandName = activeCatalog?.brand?.brandName;
     activeProduct = null;
     notifyModalState();
-    setDocumentTitle('', brandName);
+    if (initialDocumentTitle) {
+      document.title = initialDocumentTitle;
+    } else if (brandName) {
+      setDocumentTitle('', brandName);
+    }
     if (productTrigger && typeof productTrigger.focus === 'function') {
       productTrigger.focus();
     }
@@ -303,21 +317,29 @@ export function initModals({
   }
 
   function openWaPreview(payload, triggerEl) {
+    if (!waModal) {
+      onNotify('Enlace wa.me generado (vista previa no disponible en esta página).');
+      return;
+    }
     waTrigger = triggerEl || document.activeElement;
     currentWaUrl = payload.url;
-    document.getElementById('wa-flow-badge').textContent = payload.flowLabel;
-    document.getElementById('wa-number').textContent = `+${payload.number} (prueba)`;
-    document.getElementById('wa-message').textContent = payload.message;
-    document.getElementById('wa-url').textContent = currentWaUrl;
+    const badgeEl = document.getElementById('wa-flow-badge');
+    const numberEl = document.getElementById('wa-number');
+    const messageEl = document.getElementById('wa-message');
+    const urlEl = document.getElementById('wa-url');
+    if (badgeEl) badgeEl.textContent = payload.flowLabel;
+    if (numberEl) numberEl.textContent = `+${payload.number} (prueba)`;
+    if (messageEl) messageEl.textContent = payload.message;
+    if (urlEl) urlEl.textContent = currentWaUrl;
 
     waModal.hidden = false;
     notifyModalState();
     playCircularReveal(waModal.querySelector('.modal-dialog'), 50, 50);
-    waClose.focus();
+    waClose?.focus();
   }
 
   function closeWaPreview() {
-    if (waModal.hidden) return;
+    if (!waModal || waModal.hidden) return;
     waModal.hidden = true;
     notifyModalState();
     if (waTrigger && typeof waTrigger.focus === 'function') {
@@ -391,10 +413,14 @@ export function initModals({
     });
   }
 
-  productClose.addEventListener('click', closeProductModal);
-  productModal.addEventListener('click', (event) => {
-    if (event.target === productModal) closeProductModal();
-  });
+  if (productClose) {
+    productClose.addEventListener('click', closeProductModal);
+  }
+  if (productModal) {
+    productModal.addEventListener('click', (event) => {
+      if (event.target === productModal) closeProductModal();
+    });
+  }
 
   if (modalDeliverySelect) {
     modalDeliverySelect.addEventListener('change', syncModalClarity);
@@ -403,47 +429,55 @@ export function initModals({
     modalBranchSelect.addEventListener('change', syncModalClarity);
   }
 
-  modalWaBtn.addEventListener('click', () => {
-    if (!activeCatalog || !activeProduct) return;
-    const deliveryType = modalDeliverySelect ? modalDeliverySelect.value : '';
-    const deliveryDate = modalDateInput ? modalDateInput.value : '';
-    const selectedBranchId = modalBranchSelect ? modalBranchSelect.value : '';
-    const branchName = selectedBranchId
-      ? (getBranches(activeCatalog).find((b) => b.id === selectedBranchId)?.name || '')
-      : '';
-    const payload = buildProductWhatsAppPayload(activeCatalog, activeProduct, {
-      quantity: activeQty,
-      deliveryType,
-      deliveryDate,
-      branchName,
+  if (modalWaBtn) {
+    modalWaBtn.addEventListener('click', () => {
+      if (!activeCatalog || !activeProduct) return;
+      const deliveryType = modalDeliverySelect ? modalDeliverySelect.value : '';
+      const deliveryDate = modalDateInput ? modalDateInput.value : '';
+      const selectedBranchId = modalBranchSelect ? modalBranchSelect.value : '';
+      const branchName = selectedBranchId
+        ? (getBranches(activeCatalog).find((b) => b.id === selectedBranchId)?.name || '')
+        : '';
+      const payload = buildProductWhatsAppPayload(activeCatalog, activeProduct, {
+        quantity: activeQty,
+        deliveryType,
+        deliveryDate,
+        branchName,
+      });
+      triggerWhatsAppAction(
+        payload,
+        modalWaBtn,
+        activeCatalog.isMockData === true,
+        { liveTest: activeCatalog.brand?.whatsappLiveTest === true }
+      );
     });
-    triggerWhatsAppAction(
-      payload,
-      modalWaBtn,
-      activeCatalog.isMockData === true,
-      { liveTest: activeCatalog.brand?.whatsappLiveTest === true }
-    );
-  });
+  }
 
-  waClose.addEventListener('click', closeWaPreview);
-  waModal.addEventListener('click', (event) => {
-    if (event.target === waModal) closeWaPreview();
-  });
+  if (waClose) {
+    waClose.addEventListener('click', closeWaPreview);
+  }
+  if (waModal) {
+    waModal.addEventListener('click', (event) => {
+      if (event.target === waModal) closeWaPreview();
+    });
+  }
 
-  waCopyBtn.addEventListener('click', async () => {
-    try {
-      await navigator.clipboard.writeText(currentWaUrl);
-      onNotify('Enlace wa.me copiado al portapapeles.');
-    } catch {
-      onNotify('Copia manualmente el enlace mostrado en pantalla.');
-    }
-  });
+  if (waCopyBtn) {
+    waCopyBtn.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(currentWaUrl);
+        onNotify('Enlace wa.me copiado al portapapeles.');
+      } catch {
+        onNotify('Copia manualmente el enlace mostrado en pantalla.');
+      }
+    });
+  }
 
   document.addEventListener('keydown', (event) => {
     if (event.key === 'Escape') {
-      if (!waModal.hidden) {
+      if (isWaOpen()) {
         closeWaPreview();
-      } else if (!productModal.hidden) {
+      } else if (isProductOpen()) {
         closeProductModal();
       }
       return;
@@ -456,6 +490,6 @@ export function initModals({
     triggerWhatsAppAction,
     setWhatsAppAllowed,
     setFavoritesStore,
-    isAnyOpen: () => !productModal.hidden || !waModal.hidden,
+    isAnyOpen: () => isProductOpen() || isWaOpen(),
   };
 }

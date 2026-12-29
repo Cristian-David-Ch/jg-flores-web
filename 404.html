@@ -118,6 +118,23 @@
       box-shadow: var(--focus);
     }
 
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.75rem;
+    }
+
+    .btn--secondary {
+      background: transparent;
+      border: 1px solid var(--gold-solid);
+      color: var(--gold-solid);
+    }
+
+    .btn--secondary:hover {
+      background: #ebe6dc;
+    }
+
     .note {
       margin: 1.75rem 0 0;
       color: var(--muted);
@@ -141,22 +158,23 @@
     <p class="code">Error 404</p>
     <h1>Página no encontrada</h1>
     <p class="lead">
-      La dirección que intentaste abrir no existe o fue movida. Puedes regresar al catálogo principal para explorar los arreglos disponibles.
+      La dirección que intentaste abrir no existe o fue movida. Puedes regresar al inicio o ir directamente al catálogo para explorar los arreglos disponibles.
     </p>
-    <a class="btn" id="back-home-link" href="./">Volver al catálogo</a>
+    <div class="actions">
+      <a class="btn" id="back-home-link" href="./">Volver al inicio</a>
+      <a class="btn btn--secondary" id="back-catalog-link" href="./catalogo/">Ir al catálogo</a>
+    </div>
     <p class="note">J&amp;G Flores — Arreglos florales de autor</p>
   </main>
   <script>
     (function () {
-      var link = document.getElementById('back-home-link');
-      if (!link) return;
+      var homeLink = document.getElementById('back-home-link');
+      var catalogLink = document.getElementById('back-catalog-link');
       var path = window.location.pathname || '';
       var basePrefix = '/jg-flores-web/';
-      if (path.indexOf(basePrefix) === 0 || path === '/jg-flores-web') {
-        link.setAttribute('href', basePrefix);
-      } else {
-        link.setAttribute('href', '/');
-      }
+      var root = (path.indexOf(basePrefix) === 0 || path === '/jg-flores-web') ? basePrefix : '/';
+      if (homeLink) homeLink.setAttribute('href', root);
+      if (catalogLink) catalogLink.setAttribute('href', root + 'catalogo/');
     })();
   </script>
 </body>

@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="es" data-theme="botanical-editorial" data-app-env="pilot" data-base-path="../" data-page="cuidados" data-catalog-url="../data/catalog.mock.json">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Cómo Cuidar mis Flores | J&amp;G Flores</title>
+  <meta name="description" content="Guía práctica de cuidado floral de J&amp;G Flores: pasos esenciales, riego, luz ideal por especie y recomendaciones para alargar la frescura de tu arreglo." />
+  <!-- Piloto con datos de prueba (isMockData: true): retirar noindex al publicar datos reales (web-v1.0.0) -->
+  <meta name="robots" content="noindex, nofollow" />
+  <link rel="canonical" href="https://cristian-david-ch.github.io/jg-flores-web/cuidados/" />
+  <meta property="og:site_name" content="J&amp;G Flores" />
+  <meta property="og:title" content="Cómo Cuidar mis Flores | J&amp;G Flores" />
+  <meta property="og:description" content="Consejos de florista para mantener tus ramos, rosas, lirios y cajas florales frescos por más días." />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="es_CO" />
+  <meta property="og:url" content="https://cristian-david-ch.github.io/jg-flores-web/cuidados/" />
+  <meta property="og:image" content="https://images.pexels.com/photos/30767993/pexels-photo-30767993.jpeg?auto=compress&cs=tinysrgb&w=960&h=720&fit=crop" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="theme-color" content="#283c32" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='32' fill='%23f5f1e8' stroke='%23a78b58' stroke-width='3'/%3E%3Ctext x='32' y='40' text-anchor='middle' fill='%23283c32' font-family='Georgia,serif' font-size='22' font-weight='600'%3EJ%26amp%3BG%3C/text%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;1,500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../css/tokens.css" />
+  <link rel="stylesheet" href="../css/base.css" />
+  <link rel="stylesheet" href="../css/layout.css" />
+  <link rel="stylesheet" href="../css/components.css" />
+  <link rel="stylesheet" href="../css/editorial.css" />
+</head>
+<body>
+  <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
+  <a class="skip-link" href="#contenido-principal">Saltar al contenido principal</a>
+
+  <div class="top-note" aria-label="Información del estudio">
+    Hecho a mano · Entregas el mismo día según disponibilidad · Atención directa por WhatsApp
+  </div>
+  <div class="mock-banner" id="mock-banner" hidden></div>
+
+  <header class="site-header" data-scrolled="false">
+    <div class="container">
+      <div class="header-inner">
+        <a class="brand-link" href="../">
+          <span class="brand-accent-bar" aria-hidden="true"></span>
+          <span class="brand-badge" id="brand-monogram" aria-hidden="true">J&amp;G</span>
+          <span class="brand-text-wrap">
+            <span class="brand-name" id="brand-name">J&amp;G Flores</span>
+            <span class="brand-sub">Estudio floral</span>
+          </span>
+        </a>
+
+        <nav class="desktop-nav" aria-label="Navegación principal">
+          <div class="nav-pill-rail">
+            <a href="../" data-nav-page="inicio">Inicio</a>
+            <a href="../catalogo/" data-nav-page="catalogo">Catálogo</a>
+            <a href="../armar-ramo/" data-nav-page="armar-ramo">Armar mi ramo</a>
+            <a href="../cuidados/" data-nav-page="cuidados" aria-current="page">Cuidados</a>
+            <a href="../sedes/" data-nav-page="sedes">Sedes</a>
+          </div>
+          <span class="neu-bezel neu-bezel--pill">
+            <button type="button" class="btn btn--primary btn--compact header-wa-pill" id="header-wa-btn">
+              Consultar <span class="editorial-arrow" aria-hidden="true">↗</span>
+            </button>
+          </span>
+        </nav>
+
+        <div class="header-mobile-actions">
+          <span class="neu-bezel neu-bezel--pill">
+            <a class="btn btn--primary btn--compact header-quick-pill" href="../armar-ramo/">
+              Armar ramo
+            </a>
+          </span>
+          <button
+            type="button"
+            class="menu-toggle menu-toggle--orb"
+            id="menu-toggle"
+            data-open="false"
+            aria-expanded="false"
+            aria-controls="mobile-nav"
+            aria-label="Abrir menú"
+          >
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path class="menu-line menu-line--top" d="M4 7H20" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" />
+              <path class="menu-line menu-line--mid" d="M4 12H20" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" />
+              <path class="menu-line menu-line--bot" d="M4 17H20" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" />
+            </svg>
+            <span class="sr-only" id="menu-toggle-label">Abrir menú</span>
+          </button>
+        </div>
+      </div>
+
+      <nav class="mobile-nav" id="mobile-nav" data-open="false" aria-label="Menú móvil">
+        <a href="../" data-nav-page="inicio">Inicio</a>
+        <a href="../catalogo/" data-nav-page="catalogo">Catálogo</a>
+        <a href="../armar-ramo/" data-nav-page="armar-ramo">Armar mi ramo</a>
+        <a href="../cuidados/" data-nav-page="cuidados" aria-current="page">Cómo cuidar mis flores</a>
+        <a href="../sedes/" data-nav-page="sedes">Sedes y contacto</a>
+        <button type="button" class="btn btn--whatsapp btn--compact" id="mobile-wa-btn">
+          Consultar por WhatsApp
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main id="contenido-principal" aria-busy="true">
+    <div class="container" id="catalog-error" role="alert" hidden></div>
+
+    <!-- Guía de cuidado floral (render inmediato sin reveal-on-scroll) -->
+    <section class="section section--page-head" id="cuidar-flores">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <p class="section-kicker">Guía botánica</p>
+            <h1 class="section-title page-title">Cómo cuidar mis flores</h1>
+            <p class="section-desc">
+              Sigue estas recomendaciones prácticas para mantener tu arreglo fresco, vibrante y duradero por más días.
+            </p>
+          </div>
+        </div>
+
+        <div class="care-steps-grid" id="care-steps-grid"></div>
+
+        <div class="care-guide-block">
+          <div class="care-guide-intro">
+            <h2>Guía por tipo de flor o arreglo</h2>
+            <p>Selecciona el tipo de composición para ver su frecuencia de riego, luz ideal y recomendaciones específicas.</p>
+          </div>
+          <div class="filter-bar care-tabs" id="care-tabs" role="tablist" aria-label="Seleccionar guía de cuidado"></div>
+          <div class="care-panel" id="care-panel" role="tabpanel" aria-live="polite"></div>
+        </div>
+
+        <div class="care-avoid-block">
+          <h2>Qué evitar</h2>
+          <div class="care-avoid-grid" id="care-avoid-grid"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section--last page-next-strip" aria-label="Siguientes pasos">
+      <div class="container">
+        <div class="page-next-card">
+          <div>
+            <h2>¿Buscas tu próximo arreglo?</h2>
+            <p>Explora nuestra colección del día o personaliza un ramo a medida para esa ocasión especial.</p>
+          </div>
+          <div class="page-next-actions">
+            <a class="btn btn--primary" href="../catalogo/">Explorar catálogo →</a>
+            <a class="btn btn--secondary" href="../armar-ramo/">Armar mi ramo</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span id="footer-brand">J&amp;G Flores</span>
+      <div class="footer-links">
+        <a href="../">Inicio</a>
+        <a href="../catalogo/">Catálogo</a>
+        <a href="../armar-ramo/">Armar mi ramo</a>
+        <a href="../cuidados/">Cuidados</a>
+        <a href="../sedes/">Sedes y contacto</a>
+      </div>
+      <span id="footer-note">Atención directa por WhatsApp.</span>
+    </div>
+  </footer>
+
+  <!-- Dock inferior flotante móvil (< 768px) -->
+  <nav class="mobile-dock" id="mobile-dock" aria-label="Navegación rápida móvil" data-modal-hidden="false">
+    <a class="dock-item" href="../" data-nav-page="inicio">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="M4 10.5L12 4L20 10.5V19C20 19.55 19.55 20 19 20H14.5V14.5H9.5V20H5C4.45 20 4 19.55 4 19V10.5Z" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" />
+      </svg>
+      <span>Inicio</span>
+    </a>
+    <a class="dock-item" href="../catalogo/" data-nav-page="catalogo">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <rect x="4" y="4" width="6.5" height="6.5" rx="1.5" stroke="currentColor" stroke-width="1.75" />
+        <rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5" stroke="currentColor" stroke-width="1.75" />
+        <rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5" stroke="currentColor" stroke-width="1.75" />
+        <rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5" stroke="currentColor" stroke-width="1.75" />
+      </svg>
+      <span>Catálogo</span>
+    </a>
+    <div class="dock-center-slot">
+      <button type="button" class="dock-center-btn" id="dock-wa-btn" aria-label="Consultar por WhatsApp"></button>
+    </div>
+    <a class="dock-item" href="../armar-ramo/" data-nav-page="armar-ramo">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="M12 3.5L14.4 9.1L20.5 9.6L15.9 13.6L17.3 19.5L12 16.3L6.7 19.5L8.1 13.6L3.5 9.6L9.6 9.1L12 3.5Z" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" />
+      </svg>
+      <span>Armar</span>
+    </a>
+    <a class="dock-item" href="../sedes/" data-nav-page="sedes">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="M12 21C12 21 18.5 14.8 18.5 10C18.5 6.41 15.59 3.5 12 3.5C8.41 3.5 5.5 6.41 5.5 10C5.5 14.8 12 21 12 21Z" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" />
+        <circle cx="12" cy="10" r="2.4" stroke="currentColor" stroke-width="1.75" />
+      </svg>
+      <span>Sedes</span>
+    </a>
+  </nav>
+
+  <!-- Botón flotante discreto (escritorio y tableta) -->
+  <button
+    type="button"
+    class="wa-fab"
+    id="fab-wa-btn"
+    aria-label="Consultar por WhatsApp"
+    data-visible="true"
+    data-modal-hidden="false"
+  ></button>
+
+  <!-- Modal de vista previa segura de WhatsApp (solo mientras isMockData sea true) -->
+  <div class="modal-backdrop modal-backdrop--top" id="wa-modal" hidden>
+    <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="wa-modal-title">
+      <div class="modal-header">
+        <div>
+          <span class="category-chip" id="wa-flow-badge">Consulta WhatsApp</span>
+          <h2 class="modal-title" id="wa-modal-title">Vista previa de consulta</h2>
+        </div>
+        <button type="button" class="modal-close" id="wa-modal-close">Cerrar</button>
+      </div>
+      <p class="modal-description">
+        Los datos actuales son de prueba (<strong>isMockData: true</strong>). Por seguridad no se abre un número ficticio; esta es la URL exacta que se abrirá al cargar el teléfono oficial:
+      </p>
+      <div class="modal-meta">
+        <div><strong>Destinatario de prueba:</strong> <span class="tabular" id="wa-number"></span></div>
+        <div><strong>Mensaje prellenado:</strong> <span id="wa-message"></span></div>
+      </div>
+      <div class="wa-url-box" id="wa-url"></div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn--primary" id="wa-copy-btn">Copiar enlace wa.me</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" data-visible="false"></div>
+
+  <script type="module" src="../js/main.js"></script>
+</body>
+</html>

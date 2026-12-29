@@ -141,7 +141,8 @@
 }
 
 .desktop-nav a:hover,
-.desktop-nav a[aria-current="location"] {
+.desktop-nav a[aria-current="location"],
+.desktop-nav a[aria-current="page"] {
   color: var(--color-gold);
   background-color: var(--color-surface-elevated);
   box-shadow: var(--neu-raised-sm);
@@ -185,7 +186,8 @@
 }
 
 .mobile-nav a:hover,
-.mobile-nav a[aria-current="location"] {
+.mobile-nav a[aria-current="location"],
+.mobile-nav a[aria-current="page"] {
   background-color: var(--color-surface-elevated);
   color: var(--color-gold);
   box-shadow: var(--neu-raised-sm);
